@@ -31,7 +31,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 #confirm-overlay.show{display:flex;}
 #confirm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px 32px;max-width:480px;width:92%;}
 #confirm-title{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--accent);}
-#confirm-body{color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:20px;}
+#confirm-body{color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:20px;white-space:pre-wrap;}
 .confirm-btns{display:flex;gap:12px;}
 .confirm-btns button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;}
 #confirm-ok{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
@@ -39,9 +39,30 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 #confirm-cancel{background:transparent;color:var(--text2);}
 #confirm-cancel:hover{background:rgba(255,255,255,0.06);}
 
+/* CLASIFICADOR TRONCALES */
+#clasificar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1002;align-items:center;justify-content:center;}
+#clasificar-overlay.show{display:flex;}
+#clasificar-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px 32px;max-width:560px;width:94%;}
+#clasificar-title{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--accent);}
+#clasificar-sub{font-size:12px;color:var(--text3);margin-bottom:18px;}
+#clasificar-grupos{margin-bottom:20px;}
+.clas-grupo{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s;}
+.clas-grupo:hover{border-color:var(--accent);}
+.clas-grupo.selected{border-color:var(--accent);background:rgba(88,166,255,0.06);}
+.clas-grupo-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;}
+.clas-grupo-files{font-size:12px;color:var(--text2);line-height:1.8;}
+.clas-btns{display:flex;gap:10px;}
+.clas-btns button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;}
+#clas-ok{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+#clas-ok:hover{opacity:0.85;}
+#clas-cancel{background:transparent;color:var(--text2);}
+#clas-cancel:hover{background:rgba(255,255,255,0.06);}
+
 #login-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:2000;align-items:center;justify-content:center;}
 #login-overlay.show{display:flex;}
-#login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:36px 40px;max-width:380px;width:92%;text-align:center;}
+#login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:36px 40px;max-width:380px;width:92%;text-align:center;position:relative;}
+#login-close{position:absolute;top:14px;right:16px;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;}
+#login-close:hover{color:var(--text);}
 #login-box h2{font-size:18px;font-weight:700;margin-bottom:6px;}
 #login-box p{font-size:12px;color:var(--text3);margin-bottom:24px;}
 #login-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;margin-bottom:12px;outline:none;}
@@ -71,6 +92,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 
 .btn.primary:hover{opacity:0.85;}
 .btn.danger{border-color:rgba(248,81,73,0.4);color:var(--danger);}
 .btn.danger:hover{background:rgba(248,81,73,0.1);}
+.btn.sm{padding:5px 10px;font-size:11px;}
 
 main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 
@@ -116,7 +138,7 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 .upload-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
 .upload-header{font-size:14px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
 .upload-hint{font-size:11px;color:var(--text3);margin-bottom:14px;}
-.upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:12px;}
 .file-slot{background:var(--bg3);border:1px dashed rgba(255,255,255,0.15);border-radius:10px;padding:14px;cursor:pointer;transition:border-color 0.15s;position:relative;overflow:hidden;}
 .file-slot:hover{border-color:rgba(255,255,255,0.3);}
 .file-slot.loaded{border-color:rgba(63,185,80,0.5);border-style:solid;}
@@ -125,12 +147,11 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 .slot-name{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .slot-status{font-size:10px;margin-top:4px;}
 .slot-status.ok{color:var(--success);}.slot-status.pending{color:var(--text3);}
-.upload-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;}
-.process-log{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:11px;color:var(--text2);max-height:180px;overflow-y:auto;white-space:pre-wrap;line-height:1.7;display:none;margin-top:12px;}
+.upload-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.process-log{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:11px;color:var(--text2);max-height:200px;overflow-y:auto;white-space:pre-wrap;line-height:1.7;display:none;margin-top:12px;}
 .process-log.show{display:block;}
 
-.gh-info{background:var(--bg2);border:1px solid rgba(63,185,80,0.2);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
-.gh-info-icon{font-size:22px;}
+.gh-info{background:var(--bg2);border:1px solid rgba(63,185,80,0.2);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
 .gh-info-text{font-size:12px;color:var(--text2);line-height:1.6;}
 .gh-info-text strong{color:var(--success);}
 
@@ -138,6 +159,10 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 .empty{text-align:center;padding:60px 20px;color:var(--text3);}
 .empty-icon{font-size:36px;margin-bottom:12px;}
 .empty p{font-size:13px;margin-top:4px;}
+
+/* estado clasificación */
+.clas-estado{font-size:11px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text3);}
+.clas-estado.listo{border-color:rgba(63,185,80,0.4);color:var(--success);}
 
 @media(max-width:900px){.charts-row{grid-template-columns:1fr;}.vendor-grid{grid-template-columns:repeat(2,1fr);}.totals-row{grid-template-columns:1fr;}}
 @media(max-width:600px){main{padding:12px;}.vendor-grid{grid-template-columns:1fr 1fr;}}
@@ -148,6 +173,7 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 <!-- LOGIN -->
 <div id="login-overlay">
   <div id="login-box">
+    <button id="login-close" onclick="cerrarLogin()" title="Cerrar">✕</button>
     <h2>🔒 Área de carga</h2>
     <p>Acceso restringido — solo usuarios autorizados</p>
     <input type="password" id="login-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')checkLogin()">
@@ -173,6 +199,19 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
     <div class="confirm-btns">
       <button id="confirm-ok">Confirmar</button>
       <button id="confirm-cancel" onclick="closeConfirm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLASIFICADOR TRONCALES -->
+<div id="clasificar-overlay">
+  <div id="clasificar-box">
+    <div id="clasificar-title">¿Cuál grupo corresponde a TRONCALES?</div>
+    <div id="clasificar-sub"></div>
+    <div id="clasificar-grupos"></div>
+    <div class="clas-btns">
+      <button id="clas-ok" onclick="confirmarClasificacion()">✓ Confirmar selección</button>
+      <button id="clas-cancel" onclick="cancelarClasificacion()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -235,63 +274,68 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
   <!-- UPLOAD -->
   <div class="panel" id="panel-upload">
     <div class="gh-info">
-      <div class="gh-info-icon">🐙</div>
-      <div class="gh-info-text">
-        Conectado a <strong>github.com/vtoro33/Crecimiento_red</strong> — al procesar, el histórico se actualiza automáticamente en GitHub y todos los usuarios ven los datos nuevos al instante.
-      </div>
+      <span style="font-size:20px">🐙</span>
+      <div class="gh-info-text">Conectado a <strong>github.com/vtoro33/Crecimiento_red</strong> — el histórico se actualiza automáticamente para todos los usuarios al procesar.</div>
     </div>
 
-    <!-- ZTE/ATP -->
+    <!-- ZTE -->
     <div class="upload-section">
-      <div class="upload-header"><span style="color:var(--zte)">⬡</span> ZTE / ATP</div>
-      <div class="upload-hint">4 archivos ONTs + 1 archivo Troncales (.xlsx)</div>
-      <div class="upload-grid">
-        <div class="file-slot" id="slot-zte-ont1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont1')"><div class="slot-label">ONT archivo 1</div><div class="slot-name" id="name-zte-ont1">Sin archivo</div><div class="slot-status pending" id="status-zte-ont1">Pendiente</div></div>
-        <div class="file-slot" id="slot-zte-ont2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont2')"><div class="slot-label">ONT archivo 2</div><div class="slot-name" id="name-zte-ont2">Sin archivo</div><div class="slot-status pending" id="status-zte-ont2">Pendiente</div></div>
-        <div class="file-slot" id="slot-zte-ont3"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont3')"><div class="slot-label">ONT archivo 3</div><div class="slot-name" id="name-zte-ont3">Sin archivo</div><div class="slot-status pending" id="status-zte-ont3">Pendiente</div></div>
-        <div class="file-slot" id="slot-zte-ont4"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont4')"><div class="slot-label">ONT archivo 4</div><div class="slot-name" id="name-zte-ont4">Sin archivo</div><div class="slot-status pending" id="status-zte-ont4">Pendiente</div></div>
-        <div class="file-slot" id="slot-zte-tronc"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-tronc')"><div class="slot-label">Troncales</div><div class="slot-name" id="name-zte-tronc">Sin archivo</div><div class="slot-status pending" id="status-zte-tronc">Pendiente</div></div>
-      </div>
+      <div class="upload-header"><span style="color:var(--zte)">⬡</span> ZTE</div>
+      <div class="upload-hint">Sube todos los archivos ZTE (ONTs + Troncales). Luego indica cuál grupo es troncales según el prefijo numérico.</div>
+      <div class="files-grid" id="grid-zte"></div>
       <div class="upload-actions">
-        <button class="btn primary" onclick="procesarZTE_ATP()">▶ Procesar ZTE / ATP</button>
-        <button class="btn" onclick="limpiarSlots('zte')">✕ Limpiar</button>
+        <button class="btn sm" onclick="agregarSlot('zte')">+ Agregar archivo</button>
+        <button class="btn sm" onclick="clasificarArchivos('zte')">⚙ Clasificar ONTs / Troncales</button>
+        <button class="btn primary" onclick="procesarZTE()">▶ Procesar ZTE</button>
+        <button class="btn" onclick="limpiarVendor('zte')">✕ Limpiar</button>
       </div>
+      <div class="clas-estado" id="clas-estado-zte">Sin clasificar — agrega los archivos y haz clic en "Clasificar ONTs / Troncales"</div>
       <div class="process-log" id="log-zte"></div>
+    </div>
+
+    <!-- ATP -->
+    <div class="upload-section">
+      <div class="upload-header"><span style="color:var(--atp)">⬡</span> ATP</div>
+      <div class="upload-hint">Sube todos los archivos ATP (ONTs + Troncales). Luego indica cuál grupo es troncales según el prefijo numérico.</div>
+      <div class="files-grid" id="grid-atp"></div>
+      <div class="upload-actions">
+        <button class="btn sm" onclick="agregarSlot('atp')">+ Agregar archivo</button>
+        <button class="btn sm" onclick="clasificarArchivos('atp')">⚙ Clasificar ONTs / Troncales</button>
+        <button class="btn primary" onclick="procesarATP()">▶ Procesar ATP</button>
+        <button class="btn" onclick="limpiarVendor('atp')">✕ Limpiar</button>
+      </div>
+      <div class="clas-estado" id="clas-estado-atp">Sin clasificar — agrega los archivos y haz clic en "Clasificar ONTs / Troncales"</div>
+      <div class="process-log" id="log-atp"></div>
     </div>
 
     <!-- HUAWEI -->
     <div class="upload-section">
       <div class="upload-header"><span style="color:var(--haw)">⬡</span> Huawei</div>
-      <div class="upload-hint">Archivos clientes + Troncales (.xlsx)</div>
-      <div class="upload-grid">
-        <div class="file-slot" id="slot-haw-cli1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-cli1')"><div class="slot-label">Clientes archivo 1</div><div class="slot-name" id="name-haw-cli1">Sin archivo</div><div class="slot-status pending" id="status-haw-cli1">Pendiente</div></div>
-        <div class="file-slot" id="slot-haw-cli2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-cli2')"><div class="slot-label">Clientes archivo 2 (opcional)</div><div class="slot-name" id="name-haw-cli2">Sin archivo</div><div class="slot-status pending" id="status-haw-cli2">Opcional</div></div>
-        <div class="file-slot" id="slot-haw-tronc"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-tronc')"><div class="slot-label">Troncales</div><div class="slot-name" id="name-haw-tronc">Sin archivo</div><div class="slot-status pending" id="status-haw-tronc">Pendiente</div></div>
-      </div>
+      <div class="upload-hint">Sube todos los archivos Huawei (Clientes + Troncales). Luego indica cuál grupo es troncales según el prefijo numérico.</div>
+      <div class="files-grid" id="grid-haw"></div>
       <div class="upload-actions">
+        <button class="btn sm" onclick="agregarSlot('haw')">+ Agregar archivo</button>
+        <button class="btn sm" onclick="clasificarArchivos('haw')">⚙ Clasificar Clientes / Troncales</button>
         <button class="btn primary" onclick="procesarHuawei()">▶ Procesar Huawei</button>
-        <button class="btn" onclick="limpiarSlots('haw')">✕ Limpiar</button>
+        <button class="btn" onclick="limpiarVendor('haw')">✕ Limpiar</button>
       </div>
+      <div class="clas-estado" id="clas-estado-haw">Sin clasificar — agrega los archivos y haz clic en "Clasificar Clientes / Troncales"</div>
       <div class="process-log" id="log-haw"></div>
     </div>
 
     <!-- ONNET -->
     <div class="upload-section">
       <div class="upload-header"><span style="color:var(--onnet)">⬡</span> ONNET</div>
-      <div class="upload-hint">Archivos con hoja "BASE ONNET" (.xlsx)</div>
-      <div class="upload-grid">
-        <div class="file-slot" id="slot-onnet1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet1')"><div class="slot-label">Archivo ONNET 1</div><div class="slot-name" id="name-onnet1">Sin archivo</div><div class="slot-status pending" id="status-onnet1">Pendiente</div></div>
-        <div class="file-slot" id="slot-onnet2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet2')"><div class="slot-label">Archivo ONNET 2 (opcional)</div><div class="slot-name" id="name-onnet2">Sin archivo</div><div class="slot-status pending" id="status-onnet2">Opcional</div></div>
-        <div class="file-slot" id="slot-onnet3"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet3')"><div class="slot-label">Archivo ONNET 3 (opcional)</div><div class="slot-name" id="name-onnet3">Sin archivo</div><div class="slot-status pending" id="status-onnet3">Opcional</div></div>
-      </div>
+      <div class="upload-hint">Archivos con hoja "BASE ONNET" (.xlsx) — no requiere clasificación.</div>
+      <div class="files-grid" id="grid-onnet"></div>
       <div class="upload-actions">
+        <button class="btn sm" onclick="agregarSlot('onnet')">+ Agregar archivo</button>
         <button class="btn primary" onclick="procesarONNET()">▶ Procesar ONNET</button>
-        <button class="btn" onclick="limpiarSlots('onnet')">✕ Limpiar</button>
+        <button class="btn" onclick="limpiarVendor('onnet')">✕ Limpiar</button>
       </div>
       <div class="process-log" id="log-onnet"></div>
     </div>
 
-    <!-- BORRAR -->
     <div style="text-align:right;margin-top:8px;">
       <button class="btn danger" onclick="confirmBorrar()">🗑 Borrar histórico completo</button>
     </div>
@@ -303,24 +347,34 @@ main{padding:20px 24px;max-width:1400px;margin:0 auto;}
 // CONFIGURACIÓN
 // ============================================================
 const CFG = {
-  password:   'claro2025',
-  ghUser:     'vtoro33',
-  ghRepo:     'Crecimiento_red',
-  ghFile:     'historico_ftth.json',
-  ghBranch:   'main',
-  ghToken:    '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'
+  password: 'claro2025',
+  ghUser:   'vtoro33',
+  ghRepo:   'Crecimiento_red',
+  ghFile:   'historico_ftth.json',
+  ghBranch: 'main',
+  ghToken:  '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'
 };
-
 const GH_API = `https://api.github.com/repos/${CFG.ghUser}/${CFG.ghRepo}/contents/${CFG.ghFile}`;
-const GH_RAW = `https://raw.githubusercontent.com/${CFG.ghUser}/${CFG.ghRepo}/${CFG.ghBranch}/${CFG.ghFile}`;
 const VENDOR_COLORS = {ZTE:'#b794f4',HAW:'#63b3ed',ATP:'#68d391',ONNET:'#f6ad55'};
 const PREFIJOS_SERIAL = ['ZTE','SKY','SDM','SCO','HWT','SEI'];
 
-let fileBuffers = {};
-let chartInstances = {};
 let sessionUnlocked = false;
 let historico = [];
-let ghSha = null; // SHA del archivo en GitHub, necesario para actualizarlo
+let ghSha = null;
+let chartInstances = {};
+
+// Estado de archivos por vendor
+const vendorState = {
+  zte:   { slots:[], troncales:[], onts:[] },
+  atp:   { slots:[], troncales:[], onts:[] },
+  haw:   { slots:[], troncales:[], clientes:[] },
+  onnet: { slots:[] }
+};
+
+// Estado clasificador
+let clasVendor = null;
+let clasSeleccion = null;
+let clasResolve = null;
 
 // ============================================================
 // LOGIN
@@ -332,98 +386,203 @@ function goUpload(){
   document.getElementById('login-overlay').classList.add('show');
   setTimeout(()=>document.getElementById('login-input').focus(),100);
 }
+function cerrarLogin(){
+  document.getElementById('login-overlay').classList.remove('show');
+}
 function checkLogin(){
   if(document.getElementById('login-input').value===CFG.password){
     sessionUnlocked=true;
     document.getElementById('login-overlay').classList.remove('show');
     switchTabDirect('upload');
-  } else {
+    inicializarSlots();
+  }else{
     document.getElementById('login-error').textContent='⚠ Contraseña incorrecta';
     document.getElementById('login-input').value='';
     document.getElementById('login-input').focus();
   }
 }
+function inicializarSlots(){
+  ['zte','atp','haw','onnet'].forEach(v=>{
+    if(!document.getElementById('grid-'+v).children.length) agregarSlot(v);
+  });
+}
 
 // ============================================================
 // UI
 // ============================================================
-function showModal(title,body,type='info'){
+function showModal(t,b,type='info'){
   document.getElementById('modal-title').className=type;
-  document.getElementById('modal-title').textContent=title;
-  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-title').textContent=t;
+  document.getElementById('modal-body').textContent=b;
   document.getElementById('modal-overlay').classList.add('show');
 }
 function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
 document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 
 let confirmCb=null;
-function showConfirm(title,body,onOk){
-  document.getElementById('confirm-title').textContent=title;
-  document.getElementById('confirm-body').textContent=body;
-  confirmCb=onOk;document.getElementById('confirm-overlay').classList.add('show');
+function showConfirm(t,b,onOk){
+  document.getElementById('confirm-title').textContent=t;
+  document.getElementById('confirm-body').textContent=b;
+  confirmCb=onOk;
+  document.getElementById('confirm-overlay').classList.add('show');
 }
 function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('show');confirmCb=null;}
 document.getElementById('confirm-ok').onclick=()=>{closeConfirm();if(confirmCb)confirmCb();};
 
 function showSpinner(msg='Procesando...'){document.getElementById('spin-msg').textContent=msg;document.getElementById('spinner').classList.add('show');}
 function hideSpinner(){document.getElementById('spinner').classList.remove('show');}
-
-function setGhStatus(state,msg){
-  const el=document.getElementById('gh-status');
-  el.className='gh-status '+state;el.textContent=msg;
-}
-
-function switchTab(tab){if(tab==='upload'){goUpload();return;}switchTabDirect(tab);}
-function switchTabDirect(tab){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
-  if(['zte','haw','atp','onnet'].includes(tab))renderVendorPanel(tab);
+function setGhStatus(s,m){const el=document.getElementById('gh-status');el.className='gh-status '+s;el.textContent=m;}
+function switchTab(t){if(t==='upload'){goUpload();return;}switchTabDirect(t);}
+function switchTabDirect(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+t));
+  if(['zte','haw','atp','onnet'].includes(t))renderVendorPanel(t);
 }
 function logLine(el,txt){el.textContent+=txt+'\n';el.scrollTop=el.scrollHeight;}
 
 // ============================================================
-// GITHUB — LEER Y ESCRIBIR
+// SLOTS DINÁMICOS
+// ============================================================
+function agregarSlot(vendor){
+  const grid=document.getElementById('grid-'+vendor);
+  const idx=vendorState[vendor].slots.length;
+  const id=`${vendor}-f${idx}`;
+  vendorState[vendor].slots.push({id,file:null});
+  const div=document.createElement('div');
+  div.className='file-slot';div.id='slot-'+id;
+  div.innerHTML=`<input type="file" accept=".xlsx,.xls" onchange="slotCargado(this,'${vendor}',${idx})">
+    <div class="slot-label">Archivo ${idx+1}</div>
+    <div class="slot-name" id="name-${id}">Sin archivo</div>
+    <div class="slot-status pending" id="status-${id}">Pendiente</div>`;
+  grid.appendChild(div);
+}
+function slotCargado(input,vendor,idx){
+  const file=input.files[0];if(!file)return;
+  vendorState[vendor].slots[idx].file=file;
+  const id=`${vendor}-f${idx}`;
+  document.getElementById('name-'+id).textContent=file.name;
+  document.getElementById('slot-'+id).classList.add('loaded');
+  const st=document.getElementById('status-'+id);
+  st.className='slot-status ok';st.textContent='✓ Listo';
+  // resetear clasificación cuando cambian archivos
+  if(vendor!=='onnet'){
+    vendorState[vendor].troncales=[];
+    vendorState[vendor][vendor==='haw'?'clientes':'onts']=[];
+    actualizarEstadoClas(vendor,false);
+  }
+}
+function limpiarVendor(vendor){
+  vendorState[vendor].slots=[];
+  vendorState[vendor].troncales=[];
+  if(vendor!=='onnet') vendorState[vendor][vendor==='haw'?'clientes':'onts']=[];
+  document.getElementById('grid-'+vendor).innerHTML='';
+  if(vendor!=='onnet') actualizarEstadoClas(vendor,false);
+  const log=document.getElementById('log-'+vendor);
+  if(log){log.textContent='';log.classList.remove('show');}
+  agregarSlot(vendor);
+}
+function actualizarEstadoClas(vendor,listo,msg=''){
+  const el=document.getElementById('clas-estado-'+vendor);
+  if(!el)return;
+  if(listo){el.className='clas-estado listo';el.textContent='✓ '+msg;}
+  else{el.className='clas-estado';el.textContent='Sin clasificar — agrega los archivos y haz clic en "Clasificar"';}
+}
+
+// ============================================================
+// CLASIFICADOR DE TRONCALES (ventana emergente)
+// ============================================================
+function clasificarArchivos(vendor){
+  const archivos=vendorState[vendor].slots.filter(s=>s.file);
+  if(archivos.length<2){showModal('Faltan archivos','Necesitas al menos 2 archivos cargados para clasificar.','warn');return;}
+
+  // Agrupar por prefijo numérico
+  const grupos={};
+  archivos.forEach(s=>{
+    const prefijo=s.file.name.match(/^(\d+)/);
+    const key=prefijo?prefijo[1]:'sin-prefijo';
+    if(!grupos[key])grupos[key]=[];
+    grupos[key].push(s.file.name);
+  });
+  const grupoKeys=Object.keys(grupos);
+  if(grupoKeys.length<2){showModal('Prefijos iguales','Todos los archivos tienen el mismo prefijo numérico. Se esperan al menos 2 prefijos distintos (uno para ONTs y uno para Troncales).','warn');return;}
+
+  clasVendor=vendor;
+  clasSeleccion=null;
+  const etiquetaTronc=vendor==='haw'?'TRONCALES':'TRONCALES';
+  const etiquetaOtro=vendor==='haw'?'CLIENTES':'ONTs';
+
+  document.getElementById('clasificar-title').textContent='¿Cuál grupo corresponde a TRONCALES?';
+  document.getElementById('clasificar-sub').textContent=`Vendor: ${vendor.toUpperCase()} — Selecciona el grupo que contiene los archivos de troncales`;
+
+  const cont=document.getElementById('clasificar-grupos');
+  cont.innerHTML='';
+  grupoKeys.forEach((key,i)=>{
+    const div=document.createElement('div');
+    div.className='clas-grupo';div.dataset.key=key;
+    div.innerHTML=`<div class="clas-grupo-label">Grupo ${String.fromCharCode(65+i)} — Prefijo [${key}] — ${grupos[key].length} archivo(s)</div>
+      <div class="clas-grupo-files">${grupos[key].map(f=>'• '+f).join('<br>')}</div>`;
+    div.onclick=()=>{
+      document.querySelectorAll('.clas-grupo').forEach(g=>g.classList.remove('selected'));
+      div.classList.add('selected');
+      clasSeleccion=key;
+    };
+    cont.appendChild(div);
+  });
+
+  // Guardar grupos para cuando confirmen
+  cont.dataset.grupos=JSON.stringify(grupos);
+  document.getElementById('clasificar-overlay').classList.add('show');
+}
+function confirmarClasificacion(){
+  if(!clasSeleccion){showModal('Selección requerida','Selecciona cuál grupo corresponde a TRONCALES.','warn');return;}
+  const vendor=clasVendor;
+  const grupos=JSON.parse(document.getElementById('clasificar-grupos').dataset.grupos);
+  const grupoKeys=Object.keys(grupos);
+
+  const archivos=vendorState[vendor].slots.filter(s=>s.file);
+  const troncales=archivos.filter(s=>{const p=s.file.name.match(/^(\d+)/);return p&&p[1]===clasSeleccion;});
+  const otros=archivos.filter(s=>{const p=s.file.name.match(/^(\d+)/);return !p||p[1]!==clasSeleccion;});
+
+  vendorState[vendor].troncales=troncales.map(s=>s.file);
+  const campoOtros=vendor==='haw'?'clientes':'onts';
+  vendorState[vendor][campoOtros]=otros.map(s=>s.file);
+
+  const etiquetaOtros=vendor==='haw'?'Clientes':'ONTs';
+  actualizarEstadoClas(vendor,true,
+    `${etiquetaOtros}: ${otros.length} archivo(s) [prefijo ${grupoKeys.filter(k=>k!==clasSeleccion).join(',')}] | Troncales: ${troncales.length} archivo(s) [prefijo ${clasSeleccion}]`
+  );
+  document.getElementById('clasificar-overlay').classList.remove('show');
+}
+function cancelarClasificacion(){
+  document.getElementById('clasificar-overlay').classList.remove('show');
+}
+
+// ============================================================
+// GITHUB
 // ============================================================
 async function sincronizarDesdeGitHub(mostrarError=false){
   setGhStatus('sync','⟳ Sincronizando...');
   try{
-    const res=await fetch(GH_API,{
-      headers:{'Authorization':'token '+CFG.ghToken,'Accept':'application/vnd.github.v3+json'}
-    });
+    const res=await fetch(GH_API,{headers:{'Authorization':'token '+CFG.ghToken,'Accept':'application/vnd.github.v3+json'}});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const json=await res.json();
     ghSha=json.sha;
-    const content=atob(json.content.replace(/\n/g,''));
-    historico=JSON.parse(content)||[];
+    historico=JSON.parse(atob(json.content.replace(/\n/g,'')))||[];
     setGhStatus('ok','✓ GitHub sincronizado');
     renderAll();
   }catch(err){
-    setGhStatus('err','✗ Sin conexión GitHub');
-    if(mostrarError)showModal('Error de conexión','No se pudo conectar con GitHub.\n\n'+err.message+'\n\nVerifica tu conexión a internet.','error');
+    setGhStatus('err','✗ Error GitHub');
+    if(mostrarError)showModal('Error de conexión','No se pudo conectar con GitHub.\n\n'+err.message,'error');
   }
 }
-
 async function guardarEnGitHub(){
   const content=btoa(unescape(encodeURIComponent(JSON.stringify(historico,null,2))));
   const body={message:'Actualizar histórico FTTH '+new Date().toISOString().split('T')[0],content,branch:CFG.ghBranch};
   if(ghSha)body.sha=ghSha;
-  const res=await fetch(GH_API,{
-    method:'PUT',
-    headers:{
-      'Authorization':'token '+CFG.ghToken,
-      'Accept':'application/vnd.github.v3+json',
-      'Content-Type':'application/json'
-    },
-    body:JSON.stringify(body)
-  });
-  if(!res.ok){
-    const err=await res.json();
-    throw new Error(err.message||'Error al guardar en GitHub (HTTP '+res.status+')');
-  }
-  const data=await res.json();
-  ghSha=data.content.sha;
+  const res=await fetch(GH_API,{method:'PUT',headers:{'Authorization':'token '+CFG.ghToken,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){const e=await res.json();throw new Error(e.message||'Error HTTP '+res.status);}
+  ghSha=(await res.json()).content.sha;
 }
-
 function addMetrica(vendor,fecha,olts,troncales,onts){
   const idx=historico.findIndex(r=>r.vendor===vendor&&r.fecha===fecha);
   const row={vendor,fecha,olts,troncales,onts};
@@ -448,55 +607,7 @@ function descargarCSV(rows,filename){
 }
 
 // ============================================================
-// FILE SLOTS
-// ============================================================
-function slotLoaded(input,slotId){
-  const file=input.files[0];if(!file)return;
-  fileBuffers[slotId]=file;
-  document.getElementById('name-'+slotId).textContent=file.name;
-  document.getElementById('slot-'+slotId).classList.add('loaded');
-  const st=document.getElementById('status-'+slotId);
-  st.className='slot-status ok';st.textContent='✓ Listo';
-}
-function limpiarSlots(vendor){
-  const map={zte:['zte-ont1','zte-ont2','zte-ont3','zte-ont4','zte-tronc'],haw:['haw-cli1','haw-cli2','haw-tronc'],onnet:['onnet1','onnet2','onnet3']};
-  (map[vendor]||[]).forEach(id=>{
-    delete fileBuffers[id];
-    const slot=document.getElementById('slot-'+id);if(!slot)return;
-    slot.classList.remove('loaded');
-    document.getElementById('name-'+id).textContent='Sin archivo';
-    const st=document.getElementById('status-'+id);
-    st.className='slot-status pending';
-    st.textContent=(id.includes('2')||id.includes('3'))?'Opcional':'Pendiente';
-    const inp=slot.querySelector('input[type=file]');if(inp)inp.value='';
-  });
-  const log=document.getElementById('log-'+vendor);
-  if(log){log.textContent='';log.classList.remove('show');}
-}
-
-// ============================================================
-// LEER EXCEL
-// ============================================================
-function leerExcel(file,sheetName=null){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=e=>{
-      try{
-        const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
-        const sName=sheetName||wb.SheetNames[0];
-        if(!wb.SheetNames.includes(sName)){
-          reject(new Error(`"${file.name}" no tiene la hoja "${sName}".\nHojas: ${wb.SheetNames.join(', ')}`));return;
-        }
-        resolve(XLSX.utils.sheet_to_json(wb.Sheets[sName],{defval:''}));
-      }catch(err){reject(new Error(`Error leyendo "${file.name}": ${err.message}`));}
-    };
-    reader.onerror=()=>reject(new Error(`No se pudo leer "${file.name}"`));
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-// ============================================================
-// HELPERS
+// HELPERS DEPURACIÓN
 // ============================================================
 function esNum(v){return /^\d+(\.\d+)?$/.test(String(v).trim())&&!isNaN(parseFloat(String(v)));}
 function tieneSerial(v){const s=String(v).trim().toUpperCase();return PREFIJOS_SERIAL.some(p=>s.startsWith(p));}
@@ -506,201 +617,237 @@ function verCols(rows,cols,fname){
   const miss=cols.filter(c=>!Object.keys(rows[0]).includes(c));
   if(miss.length)throw new Error(`"${fname}" no tiene las columnas requeridas:\n${miss.join(', ')}\n\nColumnas encontradas:\n${Object.keys(rows[0]).slice(0,12).join(', ')}`);
 }
+function leerExcel(file,sheetName=null){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      try{
+        const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+        const sName=sheetName||wb.SheetNames[0];
+        if(!wb.SheetNames.includes(sName)){reject(new Error(`"${file.name}" no tiene la hoja "${sName}".\nHojas: ${wb.SheetNames.join(', ')}`));return;}
+        resolve(XLSX.utils.sheet_to_json(wb.Sheets[sName],{defval:''}));
+      }catch(err){reject(new Error(`Error leyendo "${file.name}": ${err.message}`));}
+    };
+    reader.onerror=()=>reject(new Error(`No se pudo leer "${file.name}"`));
+    reader.readAsArrayBuffer(file);
+  });
+}
 function ts(){return new Date().toISOString().split('T')[0].replace(/-/g,'')+'_'+new Date().toTimeString().slice(0,5).replace(':','');}
 const hoy=()=>new Date().toISOString().split('T')[0];
 
-// ============================================================
-// ZTE / ATP
-// ============================================================
-async function procesarZTE_ATP(){
-  const log=document.getElementById('log-zte');
-  log.textContent='';log.classList.add('show');
-  const onts=[fileBuffers['zte-ont1'],fileBuffers['zte-ont2'],fileBuffers['zte-ont3'],fileBuffers['zte-ont4']].filter(Boolean);
-  const tronc=fileBuffers['zte-tronc'];
-  if(!onts.length){showModal('Archivos faltantes','Carga al menos 1 archivo de ONTs.','error');return;}
-  if(!tronc){showModal('Archivo faltante','Carga el archivo de Troncales.','error');return;}
-  showSpinner('Procesando ZTE / ATP...');
-  await new Promise(r=>setTimeout(r,50));
-  try{
-    logLine(log,'=== DEPURACIÓN ZTE / ATP ===\n');
-    const CO=['NE Name','Shelf','Slot','Port','ONU Name','Operational Status'];
-    const CT=['NE Name','Shelf','Slot','Port','Port Name'];
-    logLine(log,'PASO 1: Leyendo ONTs...');
-    let raw=[];
-    for(const f of onts){const rows=await leerExcel(f);verCols(rows,CO,f.name);logLine(log,`  ${f.name} → ${rows.length.toLocaleString()} registros`);raw=raw.concat(rows);}
-    logLine(log,`  Total: ${raw.length.toLocaleString()}\n`);
-    logLine(log,'PASO 2: Depurando ONTs...');
-    let d=raw,n0=d.length,logO=[];
-    const fO=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logO.push({archivo:'ONTs',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
-    let p=n0;
-    d=fO(d,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No inicia con ZAC');logLine(log,`  [R1] NE Name no ZAC:       -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fO(d,r=>esNum(r['Shelf']),'Shelf','No numérico');logLine(log,`  [R2] Shelf no numérico:    -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fO(d,r=>esNum(r['Slot']),'Slot','No numérico');logLine(log,`  [R3] Slot no numérico:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fO(d,r=>esNum(r['Port']),'Port','No numérico');logLine(log,`  [R4] Port no numérico:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fO(d,r=>ns(r['Operational Status']).toLowerCase()==='online','Operational Status','No Online');logLine(log,`  [R5] Status != Online:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fO(d,r=>tieneSerial(r['ONU Name']),'ONU Name','Serial inválido');logLine(log,`  [R6] Serial inválido:      -${p-d.length} → ${d.length.toLocaleString()}`);
-    logLine(log,`  Eliminados ONTs: ${n0-d.length} de ${n0}\n`);
-    const ontsOk=d;
-    logLine(log,'PASO 3: Leyendo troncales...');
-    const trRows=await leerExcel(tronc);verCols(trRows,CT,tronc.name);
-    logLine(log,`  ${tronc.name} → ${trRows.length.toLocaleString()}\n`);
-    logLine(log,'PASO 4: Depurando troncales...');
-    let t=trRows,nt0=t.length,logT=[];
-    const fT=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logT.push({archivo:'Troncales',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
-    let pt=nt0;
-    t=fT(t,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No ZAC');logLine(log,`  [R1] NE Name no ZAC:       -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Shelf']),'Shelf','No numérico');logLine(log,`  [R2] Shelf:                -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Slot']),'Slot','No numérico');logLine(log,`  [R3] Slot:                 -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Port']),'Port','No numérico');logLine(log,`  [R4] Port:                 -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>ns(r['Port Name']).startsWith('TRK')&&ns(r['Port Name']),'Port Name','No TRK');logLine(log,`  [R5] Port Name no TRK:     -${pt-t.length} → ${t.length.toLocaleString()}`);
-    const seen=new Set();
-    const sinDup=t.filter(r=>{const k=Object.values(r).join('|');if(seen.has(k))return false;seen.add(k);return true;});
-    logLine(log,`  [R6] Duplicados:           -${t.length-sinDup.length} → ${sinDup.length.toLocaleString()}\n`);
-    const portMap={};
-    sinDup.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!portMap[k])portMap[k]=[];portMap[k].push(r);});
-    const troncsOk=[];let ambATP=0,ambOtros=0;
-    Object.values(portMap).forEach(rows=>{
-      if(rows.length===1){troncsOk.push(rows[0]);return;}
-      if(ns(rows[0]['NE Name']).includes('ATP')){rows.forEach(r=>troncsOk.push(r));ambATP++;}
-      else{troncsOk.push(rows[0]);ambOtros++;}
-    });
-    if(ambATP)logLine(log,`  ✓ Puertos ambiguos ATP conservados: ${ambATP}`);
-    if(ambOtros)logLine(log,`  ⚠ Puertos ambiguos no-ATP (primero): ${ambOtros}`);
-    logLine(log,`  Eliminados Troncales: ${nt0-troncsOk.length} de ${nt0}\n`);
-    logLine(log,'PASO 5: Cruzando troncales con ONTs...');
-    const oMap={};
-    ontsOk.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!oMap[k])oMap[k]=[];oMap[k].push(r);});
-    let baseCruz=[],sinOnt=0,conOnt=0;
-    troncsOk.forEach(tr=>{
-      const k=`${ns(tr['NE Name'])}|${ns(tr['Shelf'])}|${ns(tr['Slot'])}|${ns(tr['Port'])}`;
-      const vendor=ns(tr['NE Name']).includes('ATP')?'ATP':'ZTE';
-      const m=oMap[k]||[];
-      if(!m.length){baseCruz.push({...tr,vendor,fecha_carga:hoy()});sinOnt++;}
-      else{m.forEach(o=>{baseCruz.push({...tr,...o,vendor,fecha_carga:hoy()});conOnt++;});}
-    });
-    logLine(log,`  Con ONT: ${conOnt.toLocaleString()} | Sin ONT: ${sinOnt.toLocaleString()} (conservadas)\n`);
-    const fecha=hoy();
-    const zteR=baseCruz.filter(r=>r.vendor==='ZTE');
-    const atpR=baseCruz.filter(r=>r.vendor==='ATP');
-    const zte_olts=new Set(zteR.map(r=>ns(r['NE Name']))).size;
-    const zte_tronc=new Set(zteR.map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
-    const zte_onts=new Set(zteR.filter(r=>ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
-    const atp_olts=new Set(atpR.map(r=>ns(r['NE Name']))).size;
-    const atp_tronc=new Set(atpR.map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
-    const atp_onts=new Set(atpR.filter(r=>ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
-    logLine(log,'MÉTRICAS:');
-    logLine(log,`  ZTE → OLTs: ${zte_olts} | Troncales: ${zte_tronc} | ONTs: ${zte_onts}`);
-    logLine(log,`  ATP → OLTs: ${atp_olts} | Troncales: ${atp_tronc} | ONTs: ${atp_onts}`);
-    logLine(log,'  (Solo ZTE se guarda en el histórico)\n');
-    addMetrica('ZTE',fecha,zte_olts,zte_tronc,zte_onts);
-    const stamp=ts();
-    descargarCSV(baseCruz,`base_ZTE_ATP_${stamp}.csv`);
-    const todosLog=[...logO,...logT];
-    if(todosLog.length)descargarCSV(todosLog,`log_depuracion_ZTE_ATP_${stamp}.csv`);
-    logLine(log,'PASO 6: Guardando histórico en GitHub...');
-    await guardarEnGitHub();
-    logLine(log,'✅ Histórico actualizado en GitHub. Todos los usuarios ya ven los datos nuevos.');
-    hideSpinner();renderAll();
-    showModal('ZTE / ATP procesado',`ZTE → OLTs: ${zte_olts} | Troncales: ${zte_tronc} | ONTs: ${zte_onts}\nATP → OLTs: ${atp_olts} | Troncales: ${atp_tronc} | ONTs: ${atp_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
-  }catch(err){
-    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
-    showModal('Error en ZTE / ATP',err.message,'error');
-  }
+// Depurar ONTs ZTE/ATP compartido
+async function depurarONTs(archivos,logArr,label){
+  const CO=['NE Name','Shelf','Slot','Port','ONU Name','Operational Status'];
+  let raw=[];
+  for(const f of archivos){const rows=await leerExcel(f);verCols(rows,CO,f.name);raw=raw.concat(rows);}
+  let d=raw,n0=d.length;
+  const f=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logArr.push({archivo:label,columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+  let p=n0;
+  d=f(d,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No ZAC');p=d.length;
+  d=f(d,r=>esNum(r['Shelf']),'Shelf','No numérico');p=d.length;
+  d=f(d,r=>esNum(r['Slot']),'Slot','No numérico');p=d.length;
+  d=f(d,r=>esNum(r['Port']),'Port','No numérico');p=d.length;
+  d=f(d,r=>ns(r['Operational Status']).toLowerCase()==='online','Operational Status','No Online');p=d.length;
+  d=f(d,r=>tieneSerial(r['ONU Name']),'ONU Name','Serial inválido');
+  return{data:d,n0,eliminados:n0-d.length};
+}
+
+// Depurar Troncales ZTE/ATP compartido
+async function depurarTroncales(archivos,logArr,label){
+  const CT=['NE Name','Shelf','Slot','Port','Port Name'];
+  let raw=[];
+  for(const f of archivos){const rows=await leerExcel(f);verCols(rows,CT,f.name);raw=raw.concat(rows);}
+  let t=raw,nt0=t.length;
+  const f=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logArr.push({archivo:label,columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+  t=f(t,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No ZAC');
+  t=f(t,r=>esNum(r['Shelf']),'Shelf','No numérico');
+  t=f(t,r=>esNum(r['Slot']),'Slot','No numérico');
+  t=f(t,r=>esNum(r['Port']),'Port','No numérico');
+  t=f(t,r=>ns(r['Port Name']).startsWith('TRK')&&ns(r['Port Name']),'Port Name','No TRK');
+  const seen=new Set();
+  const sinDup=t.filter(r=>{const k=Object.values(r).join('|');if(seen.has(k))return false;seen.add(k);return true;});
+  // Resolver ambiguos
+  const portMap={};
+  sinDup.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!portMap[k])portMap[k]=[];portMap[k].push(r);});
+  const troncsOk=[];let ambA=0,ambO=0;
+  Object.values(portMap).forEach(rows=>{
+    if(rows.length===1){troncsOk.push(rows[0]);return;}
+    if(ns(rows[0]['NE Name']).includes('ATP')){rows.forEach(r=>troncsOk.push(r));ambA++;}
+    else{troncsOk.push(rows[0]);ambO++;}
+  });
+  return{data:troncsOk,nt0,eliminados:nt0-troncsOk.length,ambATP:ambA,ambOtros:ambO};
+}
+
+// Cruce troncales × ONTs
+function cruzarTroncalesONTs(troncs,onts,vendor){
+  const oMap={};
+  onts.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!oMap[k])oMap[k]=[];oMap[k].push(r);});
+  let base=[],sinOnt=0,conOnt=0;
+  troncs.forEach(tr=>{
+    const k=`${ns(tr['NE Name'])}|${ns(tr['Shelf'])}|${ns(tr['Slot'])}|${ns(tr['Port'])}`;
+    const m=oMap[k]||[];
+    if(!m.length){base.push({...tr,vendor,fecha_carga:hoy()});sinOnt++;}
+    else{m.forEach(o=>{base.push({...tr,...o,vendor,fecha_carga:hoy()});conOnt++;});}
+  });
+  return{base,sinOnt,conOnt};
 }
 
 // ============================================================
-// HUAWEI
+// PROCESAR ZTE
+// ============================================================
+async function procesarZTE(){
+  const log=document.getElementById('log-zte');log.textContent='';log.classList.add('show');
+  const st=vendorState['zte'];
+  if(!st.onts.length||!st.troncales.length){showModal('Sin clasificar','Primero carga los archivos y haz clic en "Clasificar ONTs / Troncales".','warn');return;}
+  showSpinner('Procesando ZTE...');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    logLine(log,'=== DEPURACIÓN ZTE ===\n');
+    const logArr=[];
+    logLine(log,`PASO 1: Leyendo ${st.onts.length} archivo(s) ONTs...`);
+    const resO=await depurarONTs(st.onts,logArr,'ONTs_ZTE');
+    logLine(log,`  Eliminados: ${resO.eliminados} de ${resO.n0} → quedan ${resO.data.length.toLocaleString()}\n`);
+    logLine(log,`PASO 2: Leyendo ${st.troncales.length} archivo(s) Troncales...`);
+    const resT=await depurarTroncales(st.troncales,logArr,'Troncales_ZTE');
+    logLine(log,`  Eliminados: ${resT.eliminados} de ${resT.nt0} → quedan ${resT.data.length.toLocaleString()}`);
+    if(resT.ambATP)logLine(log,`  ✓ Puertos ambiguos ATP conservados: ${resT.ambATP}`);
+    if(resT.ambOtros)logLine(log,`  ⚠ Ambiguos no-ATP (primero): ${resT.ambOtros}\n`);
+    logLine(log,'PASO 3: Cruzando...');
+    const {base,sinOnt,conOnt}=cruzarTroncalesONTs(resT.data,resO.data,'ZTE');
+    logLine(log,`  Con ONT: ${conOnt.toLocaleString()} | Sin ONT: ${sinOnt.toLocaleString()} (conservadas)\n`);
+    const olts=new Set(base.filter(r=>r.vendor==='ZTE').map(r=>ns(r['NE Name']))).size;
+    const tronc=new Set(base.filter(r=>r.vendor==='ZTE').map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
+    const onts=new Set(base.filter(r=>r.vendor==='ZTE'&&ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
+    logLine(log,`MÉTRICAS ZTE → OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}`);
+    addMetrica('ZTE',hoy(),olts,tronc,onts);
+    const stamp=ts();
+    descargarCSV(base,`base_ZTE_${stamp}.csv`);
+    if(logArr.length)descargarCSV(logArr,`log_ZTE_${stamp}.csv`);
+    logLine(log,'PASO 4: Guardando en GitHub...');
+    await guardarEnGitHub();
+    logLine(log,'✅ Listo — todos los usuarios ven los datos actualizados.');
+    hideSpinner();renderAll();
+    showModal('ZTE procesado',`OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}\n\n✅ Histórico actualizado en GitHub.`,'success');
+  }catch(err){hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);showModal('Error ZTE',err.message,'error');}
+}
+
+// ============================================================
+// PROCESAR ATP
+// ============================================================
+async function procesarATP(){
+  const log=document.getElementById('log-atp');log.textContent='';log.classList.add('show');
+  const st=vendorState['atp'];
+  if(!st.onts.length||!st.troncales.length){showModal('Sin clasificar','Primero carga los archivos y haz clic en "Clasificar ONTs / Troncales".','warn');return;}
+  showSpinner('Procesando ATP...');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    logLine(log,'=== DEPURACIÓN ATP ===\n');
+    const logArr=[];
+    logLine(log,`PASO 1: Leyendo ${st.onts.length} archivo(s) ONTs...`);
+    const resO=await depurarONTs(st.onts,logArr,'ONTs_ATP');
+    logLine(log,`  Eliminados: ${resO.eliminados} de ${resO.n0} → quedan ${resO.data.length.toLocaleString()}\n`);
+    logLine(log,`PASO 2: Leyendo ${st.troncales.length} archivo(s) Troncales...`);
+    const resT=await depurarTroncales(st.troncales,logArr,'Troncales_ATP');
+    logLine(log,`  Eliminados: ${resT.eliminados} de ${resT.nt0} → quedan ${resT.data.length.toLocaleString()}\n`);
+    logLine(log,'PASO 3: Cruzando...');
+    const {base,sinOnt,conOnt}=cruzarTroncalesONTs(resT.data,resO.data,'ATP');
+    logLine(log,`  Con ONT: ${conOnt.toLocaleString()} | Sin ONT: ${sinOnt.toLocaleString()} (conservadas)\n`);
+    const olts=new Set(base.map(r=>ns(r['NE Name']))).size;
+    const tronc=new Set(base.map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
+    const onts=new Set(base.filter(r=>ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
+    logLine(log,`MÉTRICAS ATP → OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}`);
+    addMetrica('ATP',hoy(),olts,tronc,onts);
+    const stamp=ts();
+    descargarCSV(base,`base_ATP_${stamp}.csv`);
+    if(logArr.length)descargarCSV(logArr,`log_ATP_${stamp}.csv`);
+    logLine(log,'PASO 4: Guardando en GitHub...');
+    await guardarEnGitHub();
+    logLine(log,'✅ Listo.');
+    hideSpinner();renderAll();
+    showModal('ATP procesado',`OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}\n\n✅ Histórico actualizado en GitHub.`,'success');
+  }catch(err){hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);showModal('Error ATP',err.message,'error');}
+}
+
+// ============================================================
+// PROCESAR HUAWEI
 // ============================================================
 async function procesarHuawei(){
-  const log=document.getElementById('log-haw');
-  log.textContent='';log.classList.add('show');
-  const cli1=fileBuffers['haw-cli1'],cli2=fileBuffers['haw-cli2'],tronc=fileBuffers['haw-tronc'];
-  if(!cli1){showModal('Archivo faltante','Carga al menos el archivo de Clientes 1.','error');return;}
-  if(!tronc){showModal('Archivo faltante','Carga el archivo de Troncales.','error');return;}
+  const log=document.getElementById('log-haw');log.textContent='';log.classList.add('show');
+  const st=vendorState['haw'];
+  if(!st.clientes.length||!st.troncales.length){showModal('Sin clasificar','Primero carga los archivos y haz clic en "Clasificar Clientes / Troncales".','warn');return;}
   showSpinner('Procesando Huawei...');
   await new Promise(r=>setTimeout(r,50));
   try{
     logLine(log,'=== DEPURACIÓN HUAWEI ===\n');
     const CC=['Device name','Frame ID','Slot ID','Port ID','ONU Alias','Running Status'];
     const CT=['Device name','Frame ID','Slot ID','Port ID','RunStatus','User Label'];
-    logLine(log,'PASO 1: Leyendo clientes...');
+    const logArr=[];
+    logLine(log,`PASO 1: Leyendo ${st.clientes.length} archivo(s) Clientes...`);
     let rawC=[];
-    for(const f of [cli1,cli2].filter(Boolean)){const rows=await leerExcel(f);verCols(rows,CC,f.name);logLine(log,`  ${f.name} → ${rows.length.toLocaleString()}`);rawC=rawC.concat(rows);}
-    logLine(log,`  Total: ${rawC.length.toLocaleString()}\n`);
-    logLine(log,'PASO 2: Depurando clientes...');
-    let d=rawC,n0=d.length,logC=[];
-    const fC=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logC.push({archivo:'Clientes',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
-    let p=n0;
-    d=fC(d,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');logLine(log,`  [R1] Device name:  -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fC(d,r=>esNum(r['Frame ID']),'Frame ID','No numérico');logLine(log,`  [R2] Frame ID:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fC(d,r=>esNum(r['Slot ID']),'Slot ID','No numérico');logLine(log,`  [R3] Slot ID:      -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fC(d,r=>esNum(r['Port ID']),'Port ID','No numérico');logLine(log,`  [R4] Port ID:      -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fC(d,r=>ns(r['Running Status']).toLowerCase()==='online','Running Status','No Online');logLine(log,`  [R5] Status:       -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
-    d=fC(d,r=>ns(r['ONU Alias'])==='--','ONU Alias','No es --');logLine(log,`  [R6] ONU Alias:    -${p-d.length} → ${d.length.toLocaleString()}`);
-    logLine(log,`  Eliminados: ${n0-d.length} de ${n0}\n`);
+    for(const f of st.clientes){const rows=await leerExcel(f);verCols(rows,CC,f.name);rawC=rawC.concat(rows);}
+    let d=rawC,n0=d.length;
+    const fc=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logArr.push({archivo:'Clientes',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    d=fc(d,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');
+    d=fc(d,r=>esNum(r['Frame ID']),'Frame ID','No numérico');
+    d=fc(d,r=>esNum(r['Slot ID']),'Slot ID','No numérico');
+    d=fc(d,r=>esNum(r['Port ID']),'Port ID','No numérico');
+    d=fc(d,r=>ns(r['Running Status']).toLowerCase()==='online','Running Status','No Online');
+    d=fc(d,r=>ns(r['ONU Alias'])==='--','ONU Alias','No es --');
+    logLine(log,`  Eliminados: ${n0-d.length} de ${n0} → quedan ${d.length.toLocaleString()}\n`);
     const cliOk=d;
-    logLine(log,'PASO 3: Leyendo troncales...');
-    const trRows=await leerExcel(tronc);verCols(trRows,CT,tronc.name);
-    logLine(log,`  ${tronc.name} → ${trRows.length.toLocaleString()}\n`);
-    logLine(log,'PASO 4: Depurando troncales...');
-    let t=trRows,nt0=t.length,logT=[];
-    const fT=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logT.push({archivo:'Troncales',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
-    let pt=nt0;
-    t=fT(t,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');logLine(log,`  [R1]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Frame ID']),'Frame ID','No numérico');logLine(log,`  [R2]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Slot ID']),'Slot ID','No numérico');logLine(log,`  [R3]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>esNum(r['Port ID']),'Port ID','No numérico');logLine(log,`  [R4]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>ns(r['RunStatus']).toLowerCase()==='online','RunStatus','No Online');logLine(log,`  [R5]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
-    t=fT(t,r=>ns(r['User Label']).startsWith('TRK'),'User Label','No TRK');logLine(log,`  [R6]: -${pt-t.length} → ${t.length.toLocaleString()}`);
+    logLine(log,`PASO 2: Leyendo ${st.troncales.length} archivo(s) Troncales...`);
+    let rawT=[];
+    for(const f of st.troncales){const rows=await leerExcel(f);verCols(rows,CT,f.name);rawT=rawT.concat(rows);}
+    let t=rawT,nt0=t.length;
+    const ft=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logArr.push({archivo:'Troncales',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    t=ft(t,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');
+    t=ft(t,r=>esNum(r['Frame ID']),'Frame ID','No numérico');
+    t=ft(t,r=>esNum(r['Slot ID']),'Slot ID','No numérico');
+    t=ft(t,r=>esNum(r['Port ID']),'Port ID','No numérico');
+    t=ft(t,r=>ns(r['RunStatus']).toLowerCase()==='online','RunStatus','No Online');
+    t=ft(t,r=>ns(r['User Label']).startsWith('TRK'),'User Label','No TRK');
     const seen2=new Set();
     const tOk=t.filter(r=>{const k=Object.values(r).join('|');if(seen2.has(k))return false;seen2.add(k);return true;});
-    logLine(log,`  [R7] Dup: -${t.length-tOk.length} → ${tOk.length.toLocaleString()}\n`);
-    logLine(log,'PASO 5: Cruzando...');
+    logLine(log,`  Eliminados: ${nt0-tOk.length} de ${nt0} → quedan ${tOk.length.toLocaleString()}\n`);
+    logLine(log,'PASO 3: Cruzando...');
     const cMap={};
     cliOk.forEach(r=>{const k=`${ns(r['Device name'])}|${ns(r['Frame ID'])}|${ns(r['Slot ID'])}|${ns(r['Port ID'])}`;if(!cMap[k])cMap[k]=[];cMap[k].push(r);});
-    let baseCruz=[],sinC=0,conC=0;
+    let base=[],sinC=0,conC=0;
     tOk.forEach(tr=>{
       const k=`${ns(tr['Device name'])}|${ns(tr['Frame ID'])}|${ns(tr['Slot ID'])}|${ns(tr['Port ID'])}`;
       const m=cMap[k]||[];
-      if(!m.length){baseCruz.push({...tr,vendor:'HAW',fecha_carga:hoy()});sinC++;}
-      else{m.forEach(c=>{baseCruz.push({...tr,...c,vendor:'HAW',fecha_carga:hoy()});conC++;});}
+      if(!m.length){base.push({...tr,vendor:'HAW',fecha_carga:hoy()});sinC++;}
+      else{m.forEach(c=>{base.push({...tr,...c,vendor:'HAW',fecha_carga:hoy()});conC++;});}
     });
     logLine(log,`  Con cliente: ${conC.toLocaleString()} | Sin cliente: ${sinC.toLocaleString()}\n`);
-    const haw_olts=new Set(tOk.map(r=>ns(r['Device name']))).size;
-    const haw_tronc=new Set(tOk.map(r=>`${ns(r['Device name'])}|${ns(r['Frame ID'])}|${ns(r['Slot ID'])}|${ns(r['Port ID'])}`)).size;
-    const haw_onts=conC;
-    logLine(log,`MÉTRICAS HAW → OLTs: ${haw_olts} | Troncales: ${haw_tronc} | ONTs: ${haw_onts}`);
-    addMetrica('HAW',hoy(),haw_olts,haw_tronc,haw_onts);
+    const olts=new Set(tOk.map(r=>ns(r['Device name']))).size;
+    const tronc=new Set(tOk.map(r=>`${ns(r['Device name'])}|${ns(r['Frame ID'])}|${ns(r['Slot ID'])}|${ns(r['Port ID'])}`)).size;
+    logLine(log,`MÉTRICAS HAW → OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${conC}`);
+    addMetrica('HAW',hoy(),olts,tronc,conC);
     const stamp=ts();
-    descargarCSV(baseCruz,`base_Huawei_${stamp}.csv`);
-    const todosLog=[...logC,...logT];
-    if(todosLog.length)descargarCSV(todosLog,`log_depuracion_Huawei_${stamp}.csv`);
-    logLine(log,'PASO 6: Guardando histórico en GitHub...');
+    descargarCSV(base,`base_Huawei_${stamp}.csv`);
+    if(logArr.length)descargarCSV(logArr,`log_Huawei_${stamp}.csv`);
+    logLine(log,'PASO 4: Guardando en GitHub...');
     await guardarEnGitHub();
-    logLine(log,'✅ Histórico actualizado en GitHub.');
+    logLine(log,'✅ Listo.');
     hideSpinner();renderAll();
-    showModal('Huawei procesado',`HAW → OLTs: ${haw_olts} | Troncales: ${haw_tronc} | ONTs: ${haw_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
-  }catch(err){
-    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
-    showModal('Error en Huawei',err.message,'error');
-  }
+    showModal('Huawei procesado',`OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${conC}\n\n✅ Histórico actualizado en GitHub.`,'success');
+  }catch(err){hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);showModal('Error Huawei',err.message,'error');}
 }
 
 // ============================================================
-// ONNET
+// PROCESAR ONNET
 // ============================================================
 async function procesarONNET(){
-  const log=document.getElementById('log-onnet');
-  log.textContent='';log.classList.add('show');
-  const archivos=[fileBuffers['onnet1'],fileBuffers['onnet2'],fileBuffers['onnet3']].filter(Boolean);
-  if(!archivos.length){showModal('Archivos faltantes','Carga al menos 1 archivo ONNET.','error');return;}
+  const log=document.getElementById('log-onnet');log.textContent='';log.classList.add('show');
+  const archivos=vendorState['onnet'].slots.filter(s=>s.file).map(s=>s.file);
+  if(!archivos.length){showModal('Sin archivos','Carga al menos 1 archivo ONNET.','warn');return;}
   showSpinner('Procesando ONNET...');
   await new Promise(r=>setTimeout(r,50));
   try{
     logLine(log,'=== DEPURACIÓN ONNET ===\n');
     const HOJA='BASE ONNET';
     const COLS=['SERIAL','OLT','TRK RR','FECHA'];
-    logLine(log,'PASO 1: Leyendo archivos...');
     let rawAll=[];
     for(const f of archivos){
       const rows=await leerExcel(f,HOJA);
@@ -710,61 +857,51 @@ async function procesarONNET(){
       rawAll=rawAll.concat(clean);
     }
     logLine(log,`  Total: ${rawAll.length.toLocaleString()}\n`);
-    logLine(log,'PASO 2: Filtrando fecha más reciente...');
     rawAll=rawAll.map(r=>{
       let f=r['FECHA'];
       if(f instanceof Date)r['_f']=f.toISOString().split('T')[0];
       else{const d=new Date(f);r['_f']=isNaN(d)?String(f).split('T')[0]:d.toISOString().split('T')[0];}
       return r;
     });
-    const fechas=rawAll.map(r=>r['_f']).filter(Boolean).sort();
-    const fechaMax=fechas[fechas.length-1];
+    const fechaMax=[...rawAll.map(r=>r['_f']).filter(Boolean)].sort().pop();
     logLine(log,`  Fecha más reciente: ${fechaMax}`);
     const baseFecha=rawAll.filter(r=>r['_f']===fechaMax);
-    logLine(log,`  Eliminados otras fechas: ${rawAll.length-baseFecha.length} → quedan ${baseFecha.length.toLocaleString()}\n`);
-    logLine(log,'PASO 3: Depurando...');
+    logLine(log,`  Eliminados otras fechas: ${rawAll.length-baseFecha.length}\n`);
     let d=baseFecha,n0=d.length,logRows=[];
     const e1=d.filter(r=>!ns(r['OLT']).startsWith('OH'));
     e1.forEach(r=>logRows.push({archivo:'ONNET',columna:'OLT',valor:ns(r['OLT']),motivo:'No inicia con OH'}));
     d=d.filter(r=>ns(r['OLT']).startsWith('OH'));
-    logLine(log,`  [R1] OLT no OH:    -${e1.length} → ${d.length.toLocaleString()}`);
+    logLine(log,`  [R1] OLT no OH: -${e1.length} → ${d.length.toLocaleString()}`);
     const raros=d.filter(r=>!tieneSerial(ns(r['SERIAL'])));
-    if(raros.length){logLine(log,`  [R2] Serial raro:  ${raros.length} (⚠ advertencia — no se eliminan)`);raros.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:ns(r['SERIAL']),motivo:'Prefijo no reconocido'}));}
-    else logLine(log,`  [R2] Seriales: ✓ todos válidos`);
+    if(raros.length){logLine(log,`  [R2] Serial raro: ${raros.length} (⚠ advertencia)`);raros.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:ns(r['SERIAL']),motivo:'Prefijo no reconocido'}));}
     const e3=d.filter(r=>!ns(r['SERIAL']));
-    e3.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:'',motivo:'Serial vacío o nulo'}));
+    e3.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:'',motivo:'Vacío o nulo'}));
     d=d.filter(r=>ns(r['SERIAL']));
-    logLine(log,`  [R3] Serial vacío: -${e3.length} → ${d.length.toLocaleString()}`);
-    logLine(log,`  Eliminados: ${n0-d.length} de ${n0}\n`);
-    const onnet_olts=new Set(d.map(r=>ns(r['OLT']))).size;
-    const onnet_tronc=new Set(d.map(r=>ns(r['TRK RR']))).size;
-    const onnet_onts=new Set(d.map(r=>ns(r['SERIAL']))).size;
-    logLine(log,`MÉTRICAS ONNET → OLTs: ${onnet_olts} | Troncales: ${onnet_tronc} | ONTs: ${onnet_onts}`);
-    addMetrica('ONNET',fechaMax,onnet_olts,onnet_tronc,onnet_onts);
+    logLine(log,`  [R3] Serial vacío: -${e3.length} → ${d.length.toLocaleString()}\n`);
+    const olts=new Set(d.map(r=>ns(r['OLT']))).size;
+    const tronc=new Set(d.map(r=>ns(r['TRK RR']))).size;
+    const onts=new Set(d.map(r=>ns(r['SERIAL']))).size;
+    logLine(log,`MÉTRICAS ONNET → OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}`);
+    addMetrica('ONNET',fechaMax,olts,tronc,onts);
     const stamp=ts();
     descargarCSV(d,`base_ONNET_${stamp}.csv`);
-    if(logRows.length)descargarCSV(logRows,`log_depuracion_ONNET_${stamp}.csv`);
-    logLine(log,'PASO 4: Guardando histórico en GitHub...');
+    if(logRows.length)descargarCSV(logRows,`log_ONNET_${stamp}.csv`);
+    logLine(log,'Guardando en GitHub...');
     await guardarEnGitHub();
-    logLine(log,'✅ Histórico actualizado en GitHub.');
+    logLine(log,'✅ Listo.');
     hideSpinner();renderAll();
-    showModal('ONNET procesado',`ONNET → OLTs: ${onnet_olts} | Troncales: ${onnet_tronc} | ONTs: ${onnet_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
-  }catch(err){
-    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
-    showModal('Error en ONNET',err.message,'error');
-  }
+    showModal('ONNET procesado',`OLTs: ${olts} | Troncales: ${tronc} | ONTs: ${onts}\n\n✅ Histórico actualizado en GitHub.`,'success');
+  }catch(err){hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);showModal('Error ONNET',err.message,'error');}
 }
 
 // ============================================================
 // BORRAR
 // ============================================================
 function confirmBorrar(){
-  showConfirm('Borrar histórico completo','Esto eliminará todos los datos acumulados en GitHub. No se puede deshacer.',async()=>{
+  showConfirm('Borrar histórico completo','Esto eliminará todos los datos acumulados en GitHub.\nNo se puede deshacer.',async()=>{
     try{
-      showSpinner('Borrando histórico...');
-      historico=[];
-      await guardarEnGitHub();
-      hideSpinner();renderAll();
+      showSpinner('Borrando...');historico=[];
+      await guardarEnGitHub();hideSpinner();renderAll();
       showModal('Histórico borrado','El histórico se borró correctamente.','info');
     }catch(err){hideSpinner();showModal('Error','No se pudo borrar: '+err.message,'error');}
   });
@@ -787,7 +924,7 @@ function renderHeader(){
 function renderGeneral(){
   if(!historico.length){
     ['t-olts','t-tronc','t-onts'].forEach(id=>document.getElementById(id).textContent='—');
-    document.getElementById('vendor-grid').innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div><p>Sin datos aún.</p><p>Usa la pestaña ⬆ Cargar datos para procesar archivos.</p></div>';
+    document.getElementById('vendor-grid').innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div><p>Sin datos. Usa ⬆ Cargar datos.</p></div>';
     document.getElementById('hist-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sin registros</td></tr>';
     return;
   }
@@ -812,7 +949,7 @@ function renderVendorPanel(vid){
   const vendor=vmap[vid],col=VENDOR_COLORS[vendor];
   const hist=historico.filter(r=>r.vendor===vendor);
   const el=document.getElementById(vid+'-content');if(!el)return;
-  if(!hist.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><p>Sin datos de ${vendor}.</p><p>Procesa archivos en ⬆ Cargar datos.</p></div>`;return;}
+  if(!hist.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><p>Sin datos de ${vendor}.</p></div>`;return;}
   const u=hist[hist.length-1],prev=hist.length>1?hist[hist.length-2]:null;
   const dH=d=>{if(d===null)return'';if(d>0)return`<div class="mdelta">↑ ${d.toLocaleString('es-CO')} vs anterior</div>`;if(d<0)return`<div class="mdelta neg">↓ ${Math.abs(d).toLocaleString('es-CO')} vs anterior</div>`;return`<div class="mdelta zero">Sin cambio</div>`;};
   el.innerHTML=`
@@ -851,8 +988,9 @@ function mkChart(id,labels,data,color){
   });
 }
 
-// INIT — cargar desde GitHub al abrir
+// INIT
 sincronizarDesdeGitHub();
 </script>
 </body>
 </html>
+
