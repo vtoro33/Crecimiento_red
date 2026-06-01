@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red FTTH — Crecimiento</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#e6edf3;--text2:rgba(230,237,243,0.6);--text3:rgba(230,237,243,0.35);
+  --zte:#b794f4;--haw:#63b3ed;--atp:#68d391;--onnet:#f6ad55;
+  --accent:#58a6ff;--danger:#f85149;--success:#3fb950;--warn:#d29922;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;min-height:100vh;}
+
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center;}
+#modal-overlay.show{display:flex;}
+#modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px 32px;max-width:520px;width:92%;}
+#modal-title{font-size:16px;font-weight:600;margin-bottom:12px;}
+#modal-title.error{color:var(--danger);}#modal-title.warn{color:var(--warn);}
+#modal-title.success{color:var(--success);}#modal-title.info{color:var(--accent);}
+#modal-body{color:var(--text2);font-size:13px;line-height:1.7;white-space:pre-wrap;max-height:320px;overflow-y:auto;margin-bottom:20px;}
+#modal-close{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 22px;border-radius:8px;cursor:pointer;font-size:13px;}
+#modal-close:hover{background:rgba(255,255,255,0.08);}
+
+#confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1001;align-items:center;justify-content:center;}
+#confirm-overlay.show{display:flex;}
+#confirm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px 32px;max-width:480px;width:92%;}
+#confirm-title{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--accent);}
+#confirm-body{color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:20px;}
+.confirm-btns{display:flex;gap:12px;}
+.confirm-btns button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;}
+#confirm-ok{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+#confirm-ok:hover{opacity:0.85;}
+#confirm-cancel{background:transparent;color:var(--text2);}
+#confirm-cancel:hover{background:rgba(255,255,255,0.06);}
+
+#login-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:2000;align-items:center;justify-content:center;}
+#login-overlay.show{display:flex;}
+#login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:36px 40px;max-width:380px;width:92%;text-align:center;}
+#login-box h2{font-size:18px;font-weight:700;margin-bottom:6px;}
+#login-box p{font-size:12px;color:var(--text3);margin-bottom:24px;}
+#login-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;margin-bottom:12px;outline:none;}
+#login-input:focus{border-color:var(--accent);}
+#login-error{color:var(--danger);font-size:12px;margin-bottom:12px;min-height:16px;}
+#login-btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:8px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;}
+#login-btn:hover{opacity:0.85;}
+
+#spinner{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#spinner.show{display:flex;}
+.spin-ring{width:44px;height:44px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#spin-msg{color:var(--text2);font-size:13px;}
+
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.header-left{display:flex;align-items:center;gap:12px;}
+.header-title{font-size:16px;font-weight:700;}
+.header-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.header-right{display:flex;gap:10px;align-items:center;}
+.gh-status{font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid var(--border);}
+.gh-status.ok{color:var(--success);border-color:rgba(63,185,80,0.3);}
+.gh-status.err{color:var(--danger);border-color:rgba(248,81,73,0.3);}
+.gh-status.sync{color:var(--warn);border-color:rgba(210,153,34,0.3);}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;transition:background 0.15s;}
+.btn:hover{background:rgba(255,255,255,0.06);}
+.btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+.btn.primary:hover{opacity:0.85;}
+.btn.danger{border-color:rgba(248,81,73,0.4);color:var(--danger);}
+.btn.danger:hover{background:rgba(248,81,73,0.1);}
+
+main{padding:20px 24px;max-width:1400px;margin:0 auto;}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;}
+.tab{padding:9px 16px;border-radius:8px 8px 0 0;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color 0.15s;}
+.tab:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.lock-badge{background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.25);border-radius:5px;padding:2px 6px;font-size:10px;color:var(--accent);margin-left:6px;}
+
+.panel{display:none;}.panel.active{display:block;}
+
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.mcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.mlabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;}
+.mval{font-size:26px;font-weight:700;line-height:1;}
+.mdelta{font-size:11px;color:var(--success);margin-top:6px;}
+.mdelta.neg{color:var(--danger);}.mdelta.zero{color:var(--text3);}
+
+.charts-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.chart-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.chart-title{font-size:12px;color:var(--text2);margin-bottom:12px;font-weight:500;}
+.chart-wrap{position:relative;height:220px;}
+
+.totals-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.total-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;}
+.total-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.total-val{font-size:32px;font-weight:700;}
+.vendor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.vcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.vcard-header{font-size:13px;font-weight:700;margin-bottom:12px;}
+.vcard-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
+.vcard-row:last-child{border-bottom:none;}
+.vcard-key{font-size:11px;color:var(--text3);}
+.vcard-num{font-size:16px;font-weight:600;}
+
+.hist-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.hist-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hist-table th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.5px;font-size:10px;}
+.hist-table td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.hist-table tr:last-child td{border-bottom:none;}
+.vendor-badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:600;}
+
+.upload-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
+.upload-header{font-size:14px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.upload-hint{font-size:11px;color:var(--text3);margin-bottom:14px;}
+.upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.file-slot{background:var(--bg3);border:1px dashed rgba(255,255,255,0.15);border-radius:10px;padding:14px;cursor:pointer;transition:border-color 0.15s;position:relative;overflow:hidden;}
+.file-slot:hover{border-color:rgba(255,255,255,0.3);}
+.file-slot.loaded{border-color:rgba(63,185,80,0.5);border-style:solid;}
+.file-slot input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.slot-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px;}
+.slot-name{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.slot-status{font-size:10px;margin-top:4px;}
+.slot-status.ok{color:var(--success);}.slot-status.pending{color:var(--text3);}
+.upload-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+.process-log{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:11px;color:var(--text2);max-height:180px;overflow-y:auto;white-space:pre-wrap;line-height:1.7;display:none;margin-top:12px;}
+.process-log.show{display:block;}
+
+.gh-info{background:var(--bg2);border:1px solid rgba(63,185,80,0.2);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.gh-info-icon{font-size:22px;}
+.gh-info-text{font-size:12px;color:var(--text2);line-height:1.6;}
+.gh-info-text strong{color:var(--success);}
+
+.section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin:20px 0 10px;}
+.empty{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty p{font-size:13px;margin-top:4px;}
+
+@media(max-width:900px){.charts-row{grid-template-columns:1fr;}.vendor-grid{grid-template-columns:repeat(2,1fr);}.totals-row{grid-template-columns:1fr;}}
+@media(max-width:600px){main{padding:12px;}.vendor-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-overlay">
+  <div id="login-box">
+    <h2>🔒 Área de carga</h2>
+    <p>Acceso restringido — solo usuarios autorizados</p>
+    <input type="password" id="login-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')checkLogin()">
+    <div id="login-error"></div>
+    <button id="login-btn" onclick="checkLogin()">Ingresar</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-title">Aviso</div>
+    <div id="modal-body"></div>
+    <button id="modal-close" onclick="closeModal()">Cerrar</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-overlay">
+  <div id="confirm-box">
+    <div id="confirm-title"></div>
+    <div id="confirm-body"></div>
+    <div class="confirm-btns">
+      <button id="confirm-ok">Confirmar</button>
+      <button id="confirm-cancel" onclick="closeConfirm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPINNER -->
+<div id="spinner">
+  <div class="spin-ring"></div>
+  <div id="spin-msg">Procesando...</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span style="font-size:22px">🖧</span>
+    <div>
+      <div class="header-title">Red FTTH — Crecimiento</div>
+      <div class="header-sub" id="last-update">Cargando datos...</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="gh-status sync" id="gh-status">⟳ Conectando...</span>
+    <button class="btn" onclick="sincronizarDesdeGitHub(true)">⟳ Actualizar</button>
+    <button class="btn primary" onclick="goUpload()">⬆ Cargar datos</button>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="general" onclick="switchTab('general')">⎔ General</button>
+    <button class="tab" data-tab="zte" onclick="switchTab('zte')">ZTE</button>
+    <button class="tab" data-tab="haw" onclick="switchTab('haw')">Huawei</button>
+    <button class="tab" data-tab="atp" onclick="switchTab('atp')">ATP</button>
+    <button class="tab" data-tab="onnet" onclick="switchTab('onnet')">ONNET</button>
+    <button class="tab" data-tab="upload" onclick="goUpload()">⬆ Cargar datos <span class="lock-badge">🔒</span></button>
+  </div>
+
+  <!-- GENERAL -->
+  <div class="panel active" id="panel-general">
+    <div class="totals-row">
+      <div class="total-card"><div class="total-label">Total OLTs</div><div class="total-val" id="t-olts">—</div></div>
+      <div class="total-card"><div class="total-label">Total Troncales</div><div class="total-val" id="t-tronc">—</div></div>
+      <div class="total-card"><div class="total-label">Total ONTs</div><div class="total-val" id="t-onts">—</div></div>
+    </div>
+    <div class="section-title">Por vendor — último registro</div>
+    <div class="vendor-grid" id="vendor-grid"></div>
+    <div class="section-title">Histórico completo</div>
+    <div class="hist-wrap">
+      <table class="hist-table">
+        <thead><tr><th>Fecha</th><th>Vendor</th><th>OLTs</th><th>Troncales</th><th>ONTs</th></tr></thead>
+        <tbody id="hist-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-zte"><div id="zte-content"></div></div>
+  <div class="panel" id="panel-haw"><div id="haw-content"></div></div>
+  <div class="panel" id="panel-atp"><div id="atp-content"></div></div>
+  <div class="panel" id="panel-onnet"><div id="onnet-content"></div></div>
+
+  <!-- UPLOAD -->
+  <div class="panel" id="panel-upload">
+    <div class="gh-info">
+      <div class="gh-info-icon">🐙</div>
+      <div class="gh-info-text">
+        Conectado a <strong>github.com/vtoro33/Crecimiento_red</strong> — al procesar, el histórico se actualiza automáticamente en GitHub y todos los usuarios ven los datos nuevos al instante.
+      </div>
+    </div>
+
+    <!-- ZTE/ATP -->
+    <div class="upload-section">
+      <div class="upload-header"><span style="color:var(--zte)">⬡</span> ZTE / ATP</div>
+      <div class="upload-hint">4 archivos ONTs + 1 archivo Troncales (.xlsx)</div>
+      <div class="upload-grid">
+        <div class="file-slot" id="slot-zte-ont1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont1')"><div class="slot-label">ONT archivo 1</div><div class="slot-name" id="name-zte-ont1">Sin archivo</div><div class="slot-status pending" id="status-zte-ont1">Pendiente</div></div>
+        <div class="file-slot" id="slot-zte-ont2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont2')"><div class="slot-label">ONT archivo 2</div><div class="slot-name" id="name-zte-ont2">Sin archivo</div><div class="slot-status pending" id="status-zte-ont2">Pendiente</div></div>
+        <div class="file-slot" id="slot-zte-ont3"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont3')"><div class="slot-label">ONT archivo 3</div><div class="slot-name" id="name-zte-ont3">Sin archivo</div><div class="slot-status pending" id="status-zte-ont3">Pendiente</div></div>
+        <div class="file-slot" id="slot-zte-ont4"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-ont4')"><div class="slot-label">ONT archivo 4</div><div class="slot-name" id="name-zte-ont4">Sin archivo</div><div class="slot-status pending" id="status-zte-ont4">Pendiente</div></div>
+        <div class="file-slot" id="slot-zte-tronc"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'zte-tronc')"><div class="slot-label">Troncales</div><div class="slot-name" id="name-zte-tronc">Sin archivo</div><div class="slot-status pending" id="status-zte-tronc">Pendiente</div></div>
+      </div>
+      <div class="upload-actions">
+        <button class="btn primary" onclick="procesarZTE_ATP()">▶ Procesar ZTE / ATP</button>
+        <button class="btn" onclick="limpiarSlots('zte')">✕ Limpiar</button>
+      </div>
+      <div class="process-log" id="log-zte"></div>
+    </div>
+
+    <!-- HUAWEI -->
+    <div class="upload-section">
+      <div class="upload-header"><span style="color:var(--haw)">⬡</span> Huawei</div>
+      <div class="upload-hint">Archivos clientes + Troncales (.xlsx)</div>
+      <div class="upload-grid">
+        <div class="file-slot" id="slot-haw-cli1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-cli1')"><div class="slot-label">Clientes archivo 1</div><div class="slot-name" id="name-haw-cli1">Sin archivo</div><div class="slot-status pending" id="status-haw-cli1">Pendiente</div></div>
+        <div class="file-slot" id="slot-haw-cli2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-cli2')"><div class="slot-label">Clientes archivo 2 (opcional)</div><div class="slot-name" id="name-haw-cli2">Sin archivo</div><div class="slot-status pending" id="status-haw-cli2">Opcional</div></div>
+        <div class="file-slot" id="slot-haw-tronc"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'haw-tronc')"><div class="slot-label">Troncales</div><div class="slot-name" id="name-haw-tronc">Sin archivo</div><div class="slot-status pending" id="status-haw-tronc">Pendiente</div></div>
+      </div>
+      <div class="upload-actions">
+        <button class="btn primary" onclick="procesarHuawei()">▶ Procesar Huawei</button>
+        <button class="btn" onclick="limpiarSlots('haw')">✕ Limpiar</button>
+      </div>
+      <div class="process-log" id="log-haw"></div>
+    </div>
+
+    <!-- ONNET -->
+    <div class="upload-section">
+      <div class="upload-header"><span style="color:var(--onnet)">⬡</span> ONNET</div>
+      <div class="upload-hint">Archivos con hoja "BASE ONNET" (.xlsx)</div>
+      <div class="upload-grid">
+        <div class="file-slot" id="slot-onnet1"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet1')"><div class="slot-label">Archivo ONNET 1</div><div class="slot-name" id="name-onnet1">Sin archivo</div><div class="slot-status pending" id="status-onnet1">Pendiente</div></div>
+        <div class="file-slot" id="slot-onnet2"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet2')"><div class="slot-label">Archivo ONNET 2 (opcional)</div><div class="slot-name" id="name-onnet2">Sin archivo</div><div class="slot-status pending" id="status-onnet2">Opcional</div></div>
+        <div class="file-slot" id="slot-onnet3"><input type="file" accept=".xlsx,.xls" onchange="slotLoaded(this,'onnet3')"><div class="slot-label">Archivo ONNET 3 (opcional)</div><div class="slot-name" id="name-onnet3">Sin archivo</div><div class="slot-status pending" id="status-onnet3">Opcional</div></div>
+      </div>
+      <div class="upload-actions">
+        <button class="btn primary" onclick="procesarONNET()">▶ Procesar ONNET</button>
+        <button class="btn" onclick="limpiarSlots('onnet')">✕ Limpiar</button>
+      </div>
+      <div class="process-log" id="log-onnet"></div>
+    </div>
+
+    <!-- BORRAR -->
+    <div style="text-align:right;margin-top:8px;">
+      <button class="btn danger" onclick="confirmBorrar()">🗑 Borrar histórico completo</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN
+// ============================================================
+const CFG = {
+  password:   'claro2025',
+  ghUser:     'vtoro33',
+  ghRepo:     'Crecimiento_red',
+  ghFile:     'historico_ftth.json',
+  ghBranch:   'main',
+  ghToken:    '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'
+};
+
+const GH_API = `https://api.github.com/repos/${CFG.ghUser}/${CFG.ghRepo}/contents/${CFG.ghFile}`;
+const GH_RAW = `https://raw.githubusercontent.com/${CFG.ghUser}/${CFG.ghRepo}/${CFG.ghBranch}/${CFG.ghFile}`;
+const VENDOR_COLORS = {ZTE:'#b794f4',HAW:'#63b3ed',ATP:'#68d391',ONNET:'#f6ad55'};
+const PREFIJOS_SERIAL = ['ZTE','SKY','SDM','SCO','HWT','SEI'];
+
+let fileBuffers = {};
+let chartInstances = {};
+let sessionUnlocked = false;
+let historico = [];
+let ghSha = null; // SHA del archivo en GitHub, necesario para actualizarlo
+
+// ============================================================
+// LOGIN
+// ============================================================
+function goUpload(){
+  if(sessionUnlocked){switchTabDirect('upload');return;}
+  document.getElementById('login-input').value='';
+  document.getElementById('login-error').textContent='';
+  document.getElementById('login-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('login-input').focus(),100);
+}
+function checkLogin(){
+  if(document.getElementById('login-input').value===CFG.password){
+    sessionUnlocked=true;
+    document.getElementById('login-overlay').classList.remove('show');
+    switchTabDirect('upload');
+  } else {
+    document.getElementById('login-error').textContent='⚠ Contraseña incorrecta';
+    document.getElementById('login-input').value='';
+    document.getElementById('login-input').focus();
+  }
+}
+
+// ============================================================
+// UI
+// ============================================================
+function showModal(title,body,type='info'){
+  document.getElementById('modal-title').className=type;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+let confirmCb=null;
+function showConfirm(title,body,onOk){
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-body').textContent=body;
+  confirmCb=onOk;document.getElementById('confirm-overlay').classList.add('show');
+}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('show');confirmCb=null;}
+document.getElementById('confirm-ok').onclick=()=>{closeConfirm();if(confirmCb)confirmCb();};
+
+function showSpinner(msg='Procesando...'){document.getElementById('spin-msg').textContent=msg;document.getElementById('spinner').classList.add('show');}
+function hideSpinner(){document.getElementById('spinner').classList.remove('show');}
+
+function setGhStatus(state,msg){
+  const el=document.getElementById('gh-status');
+  el.className='gh-status '+state;el.textContent=msg;
+}
+
+function switchTab(tab){if(tab==='upload'){goUpload();return;}switchTabDirect(tab);}
+function switchTabDirect(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
+  if(['zte','haw','atp','onnet'].includes(tab))renderVendorPanel(tab);
+}
+function logLine(el,txt){el.textContent+=txt+'\n';el.scrollTop=el.scrollHeight;}
+
+// ============================================================
+// GITHUB — LEER Y ESCRIBIR
+// ============================================================
+async function sincronizarDesdeGitHub(mostrarError=false){
+  setGhStatus('sync','⟳ Sincronizando...');
+  try{
+    const res=await fetch(GH_API,{
+      headers:{'Authorization':'token '+CFG.ghToken,'Accept':'application/vnd.github.v3+json'}
+    });
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    ghSha=json.sha;
+    const content=atob(json.content.replace(/\n/g,''));
+    historico=JSON.parse(content)||[];
+    setGhStatus('ok','✓ GitHub sincronizado');
+    renderAll();
+  }catch(err){
+    setGhStatus('err','✗ Sin conexión GitHub');
+    if(mostrarError)showModal('Error de conexión','No se pudo conectar con GitHub.\n\n'+err.message+'\n\nVerifica tu conexión a internet.','error');
+  }
+}
+
+async function guardarEnGitHub(){
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(historico,null,2))));
+  const body={message:'Actualizar histórico FTTH '+new Date().toISOString().split('T')[0],content,branch:CFG.ghBranch};
+  if(ghSha)body.sha=ghSha;
+  const res=await fetch(GH_API,{
+    method:'PUT',
+    headers:{
+      'Authorization':'token '+CFG.ghToken,
+      'Accept':'application/vnd.github.v3+json',
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify(body)
+  });
+  if(!res.ok){
+    const err=await res.json();
+    throw new Error(err.message||'Error al guardar en GitHub (HTTP '+res.status+')');
+  }
+  const data=await res.json();
+  ghSha=data.content.sha;
+}
+
+function addMetrica(vendor,fecha,olts,troncales,onts){
+  const idx=historico.findIndex(r=>r.vendor===vendor&&r.fecha===fecha);
+  const row={vendor,fecha,olts,troncales,onts};
+  if(idx>=0)historico[idx]=row;else historico.push(row);
+  historico.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+}
+
+// ============================================================
+// DESCARGAR CSV
+// ============================================================
+function descargarCSV(rows,filename){
+  if(!rows||!rows.length)return;
+  const headers=Object.keys(rows[0]);
+  const csv=[headers.join(','),...rows.map(r=>headers.map(h=>{
+    const v=String(r[h]===null||r[h]===undefined?'':r[h]);
+    return v.includes(',')||v.includes('"')||v.includes('\n')?'"'+v.replace(/"/g,'""')+'"':v;
+  }).join(','))].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// FILE SLOTS
+// ============================================================
+function slotLoaded(input,slotId){
+  const file=input.files[0];if(!file)return;
+  fileBuffers[slotId]=file;
+  document.getElementById('name-'+slotId).textContent=file.name;
+  document.getElementById('slot-'+slotId).classList.add('loaded');
+  const st=document.getElementById('status-'+slotId);
+  st.className='slot-status ok';st.textContent='✓ Listo';
+}
+function limpiarSlots(vendor){
+  const map={zte:['zte-ont1','zte-ont2','zte-ont3','zte-ont4','zte-tronc'],haw:['haw-cli1','haw-cli2','haw-tronc'],onnet:['onnet1','onnet2','onnet3']};
+  (map[vendor]||[]).forEach(id=>{
+    delete fileBuffers[id];
+    const slot=document.getElementById('slot-'+id);if(!slot)return;
+    slot.classList.remove('loaded');
+    document.getElementById('name-'+id).textContent='Sin archivo';
+    const st=document.getElementById('status-'+id);
+    st.className='slot-status pending';
+    st.textContent=(id.includes('2')||id.includes('3'))?'Opcional':'Pendiente';
+    const inp=slot.querySelector('input[type=file]');if(inp)inp.value='';
+  });
+  const log=document.getElementById('log-'+vendor);
+  if(log){log.textContent='';log.classList.remove('show');}
+}
+
+// ============================================================
+// LEER EXCEL
+// ============================================================
+function leerExcel(file,sheetName=null){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      try{
+        const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+        const sName=sheetName||wb.SheetNames[0];
+        if(!wb.SheetNames.includes(sName)){
+          reject(new Error(`"${file.name}" no tiene la hoja "${sName}".\nHojas: ${wb.SheetNames.join(', ')}`));return;
+        }
+        resolve(XLSX.utils.sheet_to_json(wb.Sheets[sName],{defval:''}));
+      }catch(err){reject(new Error(`Error leyendo "${file.name}": ${err.message}`));}
+    };
+    reader.onerror=()=>reject(new Error(`No se pudo leer "${file.name}"`));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function esNum(v){return /^\d+(\.\d+)?$/.test(String(v).trim())&&!isNaN(parseFloat(String(v)));}
+function tieneSerial(v){const s=String(v).trim().toUpperCase();return PREFIJOS_SERIAL.some(p=>s.startsWith(p));}
+function ns(v){return String(v===null||v===undefined?'':v).trim();}
+function verCols(rows,cols,fname){
+  if(!rows||!rows.length)throw new Error(`"${fname}" está vacío o sin datos.`);
+  const miss=cols.filter(c=>!Object.keys(rows[0]).includes(c));
+  if(miss.length)throw new Error(`"${fname}" no tiene las columnas requeridas:\n${miss.join(', ')}\n\nColumnas encontradas:\n${Object.keys(rows[0]).slice(0,12).join(', ')}`);
+}
+function ts(){return new Date().toISOString().split('T')[0].replace(/-/g,'')+'_'+new Date().toTimeString().slice(0,5).replace(':','');}
+const hoy=()=>new Date().toISOString().split('T')[0];
+
+// ============================================================
+// ZTE / ATP
+// ============================================================
+async function procesarZTE_ATP(){
+  const log=document.getElementById('log-zte');
+  log.textContent='';log.classList.add('show');
+  const onts=[fileBuffers['zte-ont1'],fileBuffers['zte-ont2'],fileBuffers['zte-ont3'],fileBuffers['zte-ont4']].filter(Boolean);
+  const tronc=fileBuffers['zte-tronc'];
+  if(!onts.length){showModal('Archivos faltantes','Carga al menos 1 archivo de ONTs.','error');return;}
+  if(!tronc){showModal('Archivo faltante','Carga el archivo de Troncales.','error');return;}
+  showSpinner('Procesando ZTE / ATP...');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    logLine(log,'=== DEPURACIÓN ZTE / ATP ===\n');
+    const CO=['NE Name','Shelf','Slot','Port','ONU Name','Operational Status'];
+    const CT=['NE Name','Shelf','Slot','Port','Port Name'];
+    logLine(log,'PASO 1: Leyendo ONTs...');
+    let raw=[];
+    for(const f of onts){const rows=await leerExcel(f);verCols(rows,CO,f.name);logLine(log,`  ${f.name} → ${rows.length.toLocaleString()} registros`);raw=raw.concat(rows);}
+    logLine(log,`  Total: ${raw.length.toLocaleString()}\n`);
+    logLine(log,'PASO 2: Depurando ONTs...');
+    let d=raw,n0=d.length,logO=[];
+    const fO=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logO.push({archivo:'ONTs',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    let p=n0;
+    d=fO(d,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No inicia con ZAC');logLine(log,`  [R1] NE Name no ZAC:       -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fO(d,r=>esNum(r['Shelf']),'Shelf','No numérico');logLine(log,`  [R2] Shelf no numérico:    -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fO(d,r=>esNum(r['Slot']),'Slot','No numérico');logLine(log,`  [R3] Slot no numérico:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fO(d,r=>esNum(r['Port']),'Port','No numérico');logLine(log,`  [R4] Port no numérico:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fO(d,r=>ns(r['Operational Status']).toLowerCase()==='online','Operational Status','No Online');logLine(log,`  [R5] Status != Online:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fO(d,r=>tieneSerial(r['ONU Name']),'ONU Name','Serial inválido');logLine(log,`  [R6] Serial inválido:      -${p-d.length} → ${d.length.toLocaleString()}`);
+    logLine(log,`  Eliminados ONTs: ${n0-d.length} de ${n0}\n`);
+    const ontsOk=d;
+    logLine(log,'PASO 3: Leyendo troncales...');
+    const trRows=await leerExcel(tronc);verCols(trRows,CT,tronc.name);
+    logLine(log,`  ${tronc.name} → ${trRows.length.toLocaleString()}\n`);
+    logLine(log,'PASO 4: Depurando troncales...');
+    let t=trRows,nt0=t.length,logT=[];
+    const fT=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logT.push({archivo:'Troncales',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    let pt=nt0;
+    t=fT(t,r=>ns(r['NE Name']).startsWith('ZAC'),'NE Name','No ZAC');logLine(log,`  [R1] NE Name no ZAC:       -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Shelf']),'Shelf','No numérico');logLine(log,`  [R2] Shelf:                -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Slot']),'Slot','No numérico');logLine(log,`  [R3] Slot:                 -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Port']),'Port','No numérico');logLine(log,`  [R4] Port:                 -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>ns(r['Port Name']).startsWith('TRK')&&ns(r['Port Name']),'Port Name','No TRK');logLine(log,`  [R5] Port Name no TRK:     -${pt-t.length} → ${t.length.toLocaleString()}`);
+    const seen=new Set();
+    const sinDup=t.filter(r=>{const k=Object.values(r).join('|');if(seen.has(k))return false;seen.add(k);return true;});
+    logLine(log,`  [R6] Duplicados:           -${t.length-sinDup.length} → ${sinDup.length.toLocaleString()}\n`);
+    const portMap={};
+    sinDup.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!portMap[k])portMap[k]=[];portMap[k].push(r);});
+    const troncsOk=[];let ambATP=0,ambOtros=0;
+    Object.values(portMap).forEach(rows=>{
+      if(rows.length===1){troncsOk.push(rows[0]);return;}
+      if(ns(rows[0]['NE Name']).includes('ATP')){rows.forEach(r=>troncsOk.push(r));ambATP++;}
+      else{troncsOk.push(rows[0]);ambOtros++;}
+    });
+    if(ambATP)logLine(log,`  ✓ Puertos ambiguos ATP conservados: ${ambATP}`);
+    if(ambOtros)logLine(log,`  ⚠ Puertos ambiguos no-ATP (primero): ${ambOtros}`);
+    logLine(log,`  Eliminados Troncales: ${nt0-troncsOk.length} de ${nt0}\n`);
+    logLine(log,'PASO 5: Cruzando troncales con ONTs...');
+    const oMap={};
+    ontsOk.forEach(r=>{const k=`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`;if(!oMap[k])oMap[k]=[];oMap[k].push(r);});
+    let baseCruz=[],sinOnt=0,conOnt=0;
+    troncsOk.forEach(tr=>{
+      const k=`${ns(tr['NE Name'])}|${ns(tr['Shelf'])}|${ns(tr['Slot'])}|${ns(tr['Port'])}`;
+      const vendor=ns(tr['NE Name']).includes('ATP')?'ATP':'ZTE';
+      const m=oMap[k]||[];
+      if(!m.length){baseCruz.push({...tr,vendor,fecha_carga:hoy()});sinOnt++;}
+      else{m.forEach(o=>{baseCruz.push({...tr,...o,vendor,fecha_carga:hoy()});conOnt++;});}
+    });
+    logLine(log,`  Con ONT: ${conOnt.toLocaleString()} | Sin ONT: ${sinOnt.toLocaleString()} (conservadas)\n`);
+    const fecha=hoy();
+    const zteR=baseCruz.filter(r=>r.vendor==='ZTE');
+    const atpR=baseCruz.filter(r=>r.vendor==='ATP');
+    const zte_olts=new Set(zteR.map(r=>ns(r['NE Name']))).size;
+    const zte_tronc=new Set(zteR.map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
+    const zte_onts=new Set(zteR.filter(r=>ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
+    const atp_olts=new Set(atpR.map(r=>ns(r['NE Name']))).size;
+    const atp_tronc=new Set(atpR.map(r=>`${ns(r['NE Name'])}|${ns(r['Shelf'])}|${ns(r['Slot'])}|${ns(r['Port'])}`)).size;
+    const atp_onts=new Set(atpR.filter(r=>ns(r['ONU Name'])).map(r=>ns(r['ONU Name']))).size;
+    logLine(log,'MÉTRICAS:');
+    logLine(log,`  ZTE → OLTs: ${zte_olts} | Troncales: ${zte_tronc} | ONTs: ${zte_onts}`);
+    logLine(log,`  ATP → OLTs: ${atp_olts} | Troncales: ${atp_tronc} | ONTs: ${atp_onts}`);
+    logLine(log,'  (Solo ZTE se guarda en el histórico)\n');
+    addMetrica('ZTE',fecha,zte_olts,zte_tronc,zte_onts);
+    const stamp=ts();
+    descargarCSV(baseCruz,`base_ZTE_ATP_${stamp}.csv`);
+    const todosLog=[...logO,...logT];
+    if(todosLog.length)descargarCSV(todosLog,`log_depuracion_ZTE_ATP_${stamp}.csv`);
+    logLine(log,'PASO 6: Guardando histórico en GitHub...');
+    await guardarEnGitHub();
+    logLine(log,'✅ Histórico actualizado en GitHub. Todos los usuarios ya ven los datos nuevos.');
+    hideSpinner();renderAll();
+    showModal('ZTE / ATP procesado',`ZTE → OLTs: ${zte_olts} | Troncales: ${zte_tronc} | ONTs: ${zte_onts}\nATP → OLTs: ${atp_olts} | Troncales: ${atp_tronc} | ONTs: ${atp_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
+  }catch(err){
+    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
+    showModal('Error en ZTE / ATP',err.message,'error');
+  }
+}
+
+// ============================================================
+// HUAWEI
+// ============================================================
+async function procesarHuawei(){
+  const log=document.getElementById('log-haw');
+  log.textContent='';log.classList.add('show');
+  const cli1=fileBuffers['haw-cli1'],cli2=fileBuffers['haw-cli2'],tronc=fileBuffers['haw-tronc'];
+  if(!cli1){showModal('Archivo faltante','Carga al menos el archivo de Clientes 1.','error');return;}
+  if(!tronc){showModal('Archivo faltante','Carga el archivo de Troncales.','error');return;}
+  showSpinner('Procesando Huawei...');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    logLine(log,'=== DEPURACIÓN HUAWEI ===\n');
+    const CC=['Device name','Frame ID','Slot ID','Port ID','ONU Alias','Running Status'];
+    const CT=['Device name','Frame ID','Slot ID','Port ID','RunStatus','User Label'];
+    logLine(log,'PASO 1: Leyendo clientes...');
+    let rawC=[];
+    for(const f of [cli1,cli2].filter(Boolean)){const rows=await leerExcel(f);verCols(rows,CC,f.name);logLine(log,`  ${f.name} → ${rows.length.toLocaleString()}`);rawC=rawC.concat(rows);}
+    logLine(log,`  Total: ${rawC.length.toLocaleString()}\n`);
+    logLine(log,'PASO 2: Depurando clientes...');
+    let d=rawC,n0=d.length,logC=[];
+    const fC=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logC.push({archivo:'Clientes',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    let p=n0;
+    d=fC(d,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');logLine(log,`  [R1] Device name:  -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fC(d,r=>esNum(r['Frame ID']),'Frame ID','No numérico');logLine(log,`  [R2] Frame ID:     -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fC(d,r=>esNum(r['Slot ID']),'Slot ID','No numérico');logLine(log,`  [R3] Slot ID:      -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fC(d,r=>esNum(r['Port ID']),'Port ID','No numérico');logLine(log,`  [R4] Port ID:      -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fC(d,r=>ns(r['Running Status']).toLowerCase()==='online','Running Status','No Online');logLine(log,`  [R5] Status:       -${p-d.length} → ${d.length.toLocaleString()}`);p=d.length;
+    d=fC(d,r=>ns(r['ONU Alias'])==='--','ONU Alias','No es --');logLine(log,`  [R6] ONU Alias:    -${p-d.length} → ${d.length.toLocaleString()}`);
+    logLine(log,`  Eliminados: ${n0-d.length} de ${n0}\n`);
+    const cliOk=d;
+    logLine(log,'PASO 3: Leyendo troncales...');
+    const trRows=await leerExcel(tronc);verCols(trRows,CT,tronc.name);
+    logLine(log,`  ${tronc.name} → ${trRows.length.toLocaleString()}\n`);
+    logLine(log,'PASO 4: Depurando troncales...');
+    let t=trRows,nt0=t.length,logT=[];
+    const fT=(arr,pred,col,mot)=>{arr.filter(r=>!pred(r)).forEach(r=>logT.push({archivo:'Troncales',columna:col,valor:ns(r[col]),motivo:mot}));return arr.filter(pred);};
+    let pt=nt0;
+    t=fT(t,r=>ns(r['Device name']).startsWith('HAC'),'Device name','No HAC');logLine(log,`  [R1]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Frame ID']),'Frame ID','No numérico');logLine(log,`  [R2]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Slot ID']),'Slot ID','No numérico');logLine(log,`  [R3]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>esNum(r['Port ID']),'Port ID','No numérico');logLine(log,`  [R4]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>ns(r['RunStatus']).toLowerCase()==='online','RunStatus','No Online');logLine(log,`  [R5]: -${pt-t.length} → ${t.length.toLocaleString()}`);pt=t.length;
+    t=fT(t,r=>ns(r['User Label']).startsWith('TRK'),'User Label','No TRK');logLine(log,`  [R6]: -${pt-t.length} → ${t.length.toLocaleString()}`);
+    const seen2=new Set();
+    const tOk=t.filter(r=>{const k=Object.values(r).join('|');if(seen2.has(k))return false;seen2.add(k);return true;});
+    logLine(log,`  [R7] Dup: -${t.length-tOk.length} → ${tOk.length.toLocaleString()}\n`);
+    logLine(log,'PASO 5: Cruzando...');
+    const cMap={};
+    cliOk.forEach(r=>{const k=`${ns(r['Device name'])}|${ns(r['Frame ID'])}|${ns(r['Slot ID'])}|${ns(r['Port ID'])}`;if(!cMap[k])cMap[k]=[];cMap[k].push(r);});
+    let baseCruz=[],sinC=0,conC=0;
+    tOk.forEach(tr=>{
+      const k=`${ns(tr['Device name'])}|${ns(tr['Frame ID'])}|${ns(tr['Slot ID'])}|${ns(tr['Port ID'])}`;
+      const m=cMap[k]||[];
+      if(!m.length){baseCruz.push({...tr,vendor:'HAW',fecha_carga:hoy()});sinC++;}
+      else{m.forEach(c=>{baseCruz.push({...tr,...c,vendor:'HAW',fecha_carga:hoy()});conC++;});}
+    });
+    logLine(log,`  Con cliente: ${conC.toLocaleString()} | Sin cliente: ${sinC.toLocaleString()}\n`);
+    const haw_olts=new Set(tOk.map(r=>ns(r['Device name']))).size;
+    const haw_tronc=new Set(tOk.map(r=>`${ns(r['Device name'])}|${ns(r['Frame ID'])}|${ns(r['Slot ID'])}|${ns(r['Port ID'])}`)).size;
+    const haw_onts=conC;
+    logLine(log,`MÉTRICAS HAW → OLTs: ${haw_olts} | Troncales: ${haw_tronc} | ONTs: ${haw_onts}`);
+    addMetrica('HAW',hoy(),haw_olts,haw_tronc,haw_onts);
+    const stamp=ts();
+    descargarCSV(baseCruz,`base_Huawei_${stamp}.csv`);
+    const todosLog=[...logC,...logT];
+    if(todosLog.length)descargarCSV(todosLog,`log_depuracion_Huawei_${stamp}.csv`);
+    logLine(log,'PASO 6: Guardando histórico en GitHub...');
+    await guardarEnGitHub();
+    logLine(log,'✅ Histórico actualizado en GitHub.');
+    hideSpinner();renderAll();
+    showModal('Huawei procesado',`HAW → OLTs: ${haw_olts} | Troncales: ${haw_tronc} | ONTs: ${haw_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
+  }catch(err){
+    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
+    showModal('Error en Huawei',err.message,'error');
+  }
+}
+
+// ============================================================
+// ONNET
+// ============================================================
+async function procesarONNET(){
+  const log=document.getElementById('log-onnet');
+  log.textContent='';log.classList.add('show');
+  const archivos=[fileBuffers['onnet1'],fileBuffers['onnet2'],fileBuffers['onnet3']].filter(Boolean);
+  if(!archivos.length){showModal('Archivos faltantes','Carga al menos 1 archivo ONNET.','error');return;}
+  showSpinner('Procesando ONNET...');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    logLine(log,'=== DEPURACIÓN ONNET ===\n');
+    const HOJA='BASE ONNET';
+    const COLS=['SERIAL','OLT','TRK RR','FECHA'];
+    logLine(log,'PASO 1: Leyendo archivos...');
+    let rawAll=[];
+    for(const f of archivos){
+      const rows=await leerExcel(f,HOJA);
+      const clean=rows.map(r=>{const out={};const seen=new Set();Object.keys(r).forEach(k=>{const base=k.replace(/\.\.\.\d+$/,'');if(!seen.has(base)){seen.add(base);out[base]=r[k];}});return out;});
+      verCols(clean,COLS,f.name);
+      logLine(log,`  ${f.name} → ${clean.length.toLocaleString()}`);
+      rawAll=rawAll.concat(clean);
+    }
+    logLine(log,`  Total: ${rawAll.length.toLocaleString()}\n`);
+    logLine(log,'PASO 2: Filtrando fecha más reciente...');
+    rawAll=rawAll.map(r=>{
+      let f=r['FECHA'];
+      if(f instanceof Date)r['_f']=f.toISOString().split('T')[0];
+      else{const d=new Date(f);r['_f']=isNaN(d)?String(f).split('T')[0]:d.toISOString().split('T')[0];}
+      return r;
+    });
+    const fechas=rawAll.map(r=>r['_f']).filter(Boolean).sort();
+    const fechaMax=fechas[fechas.length-1];
+    logLine(log,`  Fecha más reciente: ${fechaMax}`);
+    const baseFecha=rawAll.filter(r=>r['_f']===fechaMax);
+    logLine(log,`  Eliminados otras fechas: ${rawAll.length-baseFecha.length} → quedan ${baseFecha.length.toLocaleString()}\n`);
+    logLine(log,'PASO 3: Depurando...');
+    let d=baseFecha,n0=d.length,logRows=[];
+    const e1=d.filter(r=>!ns(r['OLT']).startsWith('OH'));
+    e1.forEach(r=>logRows.push({archivo:'ONNET',columna:'OLT',valor:ns(r['OLT']),motivo:'No inicia con OH'}));
+    d=d.filter(r=>ns(r['OLT']).startsWith('OH'));
+    logLine(log,`  [R1] OLT no OH:    -${e1.length} → ${d.length.toLocaleString()}`);
+    const raros=d.filter(r=>!tieneSerial(ns(r['SERIAL'])));
+    if(raros.length){logLine(log,`  [R2] Serial raro:  ${raros.length} (⚠ advertencia — no se eliminan)`);raros.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:ns(r['SERIAL']),motivo:'Prefijo no reconocido'}));}
+    else logLine(log,`  [R2] Seriales: ✓ todos válidos`);
+    const e3=d.filter(r=>!ns(r['SERIAL']));
+    e3.forEach(r=>logRows.push({archivo:'ONNET',columna:'SERIAL',valor:'',motivo:'Serial vacío o nulo'}));
+    d=d.filter(r=>ns(r['SERIAL']));
+    logLine(log,`  [R3] Serial vacío: -${e3.length} → ${d.length.toLocaleString()}`);
+    logLine(log,`  Eliminados: ${n0-d.length} de ${n0}\n`);
+    const onnet_olts=new Set(d.map(r=>ns(r['OLT']))).size;
+    const onnet_tronc=new Set(d.map(r=>ns(r['TRK RR']))).size;
+    const onnet_onts=new Set(d.map(r=>ns(r['SERIAL']))).size;
+    logLine(log,`MÉTRICAS ONNET → OLTs: ${onnet_olts} | Troncales: ${onnet_tronc} | ONTs: ${onnet_onts}`);
+    addMetrica('ONNET',fechaMax,onnet_olts,onnet_tronc,onnet_onts);
+    const stamp=ts();
+    descargarCSV(d,`base_ONNET_${stamp}.csv`);
+    if(logRows.length)descargarCSV(logRows,`log_depuracion_ONNET_${stamp}.csv`);
+    logLine(log,'PASO 4: Guardando histórico en GitHub...');
+    await guardarEnGitHub();
+    logLine(log,'✅ Histórico actualizado en GitHub.');
+    hideSpinner();renderAll();
+    showModal('ONNET procesado',`ONNET → OLTs: ${onnet_olts} | Troncales: ${onnet_tronc} | ONTs: ${onnet_onts}\n\n✅ Histórico actualizado en GitHub automáticamente.`,'success');
+  }catch(err){
+    hideSpinner();logLine(log,'\n❌ ERROR: '+err.message);
+    showModal('Error en ONNET',err.message,'error');
+  }
+}
+
+// ============================================================
+// BORRAR
+// ============================================================
+function confirmBorrar(){
+  showConfirm('Borrar histórico completo','Esto eliminará todos los datos acumulados en GitHub. No se puede deshacer.',async()=>{
+    try{
+      showSpinner('Borrando histórico...');
+      historico=[];
+      await guardarEnGitHub();
+      hideSpinner();renderAll();
+      showModal('Histórico borrado','El histórico se borró correctamente.','info');
+    }catch(err){hideSpinner();showModal('Error','No se pudo borrar: '+err.message,'error');}
+  });
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll(){
+  renderHeader();renderGeneral();
+  ['zte','haw','atp','onnet'].forEach(v=>{const el=document.getElementById(v+'-content');if(el)el.innerHTML='';});
+  const active=document.querySelector('.panel.active');
+  if(active){const id=active.id.replace('panel-','');if(['zte','haw','atp','onnet'].includes(id))renderVendorPanel(id);}
+}
+function renderHeader(){
+  if(!historico.length){document.getElementById('last-update').textContent='Sin datos cargados';return;}
+  const f=[...historico].sort((a,b)=>b.fecha.localeCompare(a.fecha))[0].fecha;
+  document.getElementById('last-update').textContent='Última actualización: '+f;
+}
+function renderGeneral(){
+  if(!historico.length){
+    ['t-olts','t-tronc','t-onts'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('vendor-grid').innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div><p>Sin datos aún.</p><p>Usa la pestaña ⬆ Cargar datos para procesar archivos.</p></div>';
+    document.getElementById('hist-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sin registros</td></tr>';
+    return;
+  }
+  const ultimos={};
+  historico.forEach(r=>{if(!ultimos[r.vendor]||r.fecha>ultimos[r.vendor].fecha)ultimos[r.vendor]=r;});
+  document.getElementById('t-olts').textContent=Object.values(ultimos).reduce((s,r)=>s+r.olts,0).toLocaleString('es-CO');
+  document.getElementById('t-tronc').textContent=Object.values(ultimos).reduce((s,r)=>s+r.troncales,0).toLocaleString('es-CO');
+  document.getElementById('t-onts').textContent=Object.values(ultimos).reduce((s,r)=>s+r.onts,0).toLocaleString('es-CO');
+  const vg=document.getElementById('vendor-grid');vg.innerHTML='';
+  ['ZTE','HAW','ATP','ONNET'].forEach(v=>{
+    const col=VENDOR_COLORS[v],u=ultimos[v];
+    if(!u){vg.innerHTML+=`<div class="vcard"><div class="vcard-header" style="color:var(--text3)">${v}</div><div style="font-size:12px;color:var(--text3);margin-top:16px">⊜ Sin datos</div></div>`;return;}
+    vg.innerHTML+=`<div class="vcard" style="border-color:${col}33"><div class="vcard-header" style="color:${col}">${v}</div><div class="vcard-row"><span class="vcard-key">OLTs</span><span class="vcard-num">${u.olts.toLocaleString('es-CO')}</span></div><div class="vcard-row"><span class="vcard-key">Troncales</span><span class="vcard-num">${u.troncales.toLocaleString('es-CO')}</span></div><div class="vcard-row"><span class="vcard-key">ONTs</span><span class="vcard-num">${u.onts.toLocaleString('es-CO')}</span></div></div>`;
+  });
+  document.getElementById('hist-tbody').innerHTML=[...historico].sort((a,b)=>b.fecha.localeCompare(a.fecha)||a.vendor.localeCompare(b.vendor)).map(r=>{
+    const col=VENDOR_COLORS[r.vendor]||'#888';
+    return`<tr><td>${r.fecha}</td><td><span class="vendor-badge" style="background:${col}22;color:${col}">${r.vendor}</span></td><td>${r.olts.toLocaleString('es-CO')}</td><td>${r.troncales.toLocaleString('es-CO')}</td><td>${r.onts.toLocaleString('es-CO')}</td></tr>`;
+  }).join('');
+}
+function renderVendorPanel(vid){
+  const vmap={zte:'ZTE',haw:'HAW',atp:'ATP',onnet:'ONNET'};
+  const vendor=vmap[vid],col=VENDOR_COLORS[vendor];
+  const hist=historico.filter(r=>r.vendor===vendor);
+  const el=document.getElementById(vid+'-content');if(!el)return;
+  if(!hist.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><p>Sin datos de ${vendor}.</p><p>Procesa archivos en ⬆ Cargar datos.</p></div>`;return;}
+  const u=hist[hist.length-1],prev=hist.length>1?hist[hist.length-2]:null;
+  const dH=d=>{if(d===null)return'';if(d>0)return`<div class="mdelta">↑ ${d.toLocaleString('es-CO')} vs anterior</div>`;if(d<0)return`<div class="mdelta neg">↓ ${Math.abs(d).toLocaleString('es-CO')} vs anterior</div>`;return`<div class="mdelta zero">Sin cambio</div>`;};
+  el.innerHTML=`
+    <div class="cards-row">
+      <div class="mcard" style="border-color:${col}44"><div class="mlabel">OLTs únicas</div><div class="mval" style="color:${col}">${u.olts.toLocaleString('es-CO')}</div>${dH(prev?u.olts-prev.olts:null)}</div>
+      <div class="mcard" style="border-color:${col}44"><div class="mlabel">Troncales</div><div class="mval" style="color:${col}">${u.troncales.toLocaleString('es-CO')}</div>${dH(prev?u.troncales-prev.troncales:null)}</div>
+      <div class="mcard" style="border-color:${col}44"><div class="mlabel">ONTs activas</div><div class="mval" style="color:${col}">${u.onts.toLocaleString('es-CO')}</div>${dH(prev?u.onts-prev.onts:null)}</div>
+    </div>
+    ${hist.length>1?`<div class="charts-row">
+      <div class="chart-box"><div class="chart-title">OLTs</div><div class="chart-wrap"><canvas id="ch-${vid}-olts" role="img" aria-label="OLTs ${vendor}"></canvas></div></div>
+      <div class="chart-box"><div class="chart-title">Troncales</div><div class="chart-wrap"><canvas id="ch-${vid}-tronc" role="img" aria-label="Troncales ${vendor}"></canvas></div></div>
+      <div class="chart-box"><div class="chart-title">ONTs activas</div><div class="chart-wrap"><canvas id="ch-${vid}-onts" role="img" aria-label="ONTs ${vendor}"></canvas></div></div>
+    </div>`:`<div class="empty"><p>Solo hay un registro. Las gráficas aparecen con más cargas semanales.</p></div>`}`;
+  if(hist.length>1){
+    setTimeout(()=>{
+      const labels=hist.map(r=>{const d=new Date(r.fecha);return`${d.getUTCDate()} ${['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getUTCMonth()+1]}`;});
+      mkChart(`ch-${vid}-olts`,labels,hist.map(r=>r.olts),col);
+      mkChart(`ch-${vid}-tronc`,labels,hist.map(r=>r.troncales),col);
+      mkChart(`ch-${vid}-onts`,labels,hist.map(r=>r.onts),col);
+    },50);
+  }
+}
+function mkChart(id,labels,data,color){
+  const ex=chartInstances[id];if(ex){ex.destroy();delete chartInstances[id];}
+  const canvas=document.getElementById(id);if(!canvas)return;
+  chartInstances[id]=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{labels,datasets:[{data,borderColor:color,borderWidth:2.5,pointBackgroundColor:color,pointBorderColor:'#0d1117',pointBorderWidth:2,pointRadius:5,pointHoverRadius:7,fill:true,backgroundColor:color+'18',tension:0.3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toLocaleString('es-CO')}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(230,237,243,0.4)',font:{size:10},maxRotation:45,autoSkip:labels.length>10}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(230,237,243,0.4)',font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'K':v}}
+      }
+    }
+  });
+}
+
+// INIT — cargar desde GitHub al abrir
+sincronizarDesdeGitHub();
+</script>
+</body>
+</html>
